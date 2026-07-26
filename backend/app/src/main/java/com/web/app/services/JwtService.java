@@ -1,12 +1,14 @@
-package com.chat.app.services;
+package com.web.app.services;
 
-import com.chat.app.entities.User;
-import com.chat.app.exceptions.BaseException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import com.web.app.entities.User;
+import com.web.app.exceptions.BaseException;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 

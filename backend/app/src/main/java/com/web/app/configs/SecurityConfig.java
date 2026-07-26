@@ -1,4 +1,4 @@
-package com.chat.app.configs;
+package com.web.app.configs;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

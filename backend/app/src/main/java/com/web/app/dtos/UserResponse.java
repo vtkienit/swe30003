@@ -1,4 +1,4 @@
-package com.chat.app.dtos;
+package com.web.app.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

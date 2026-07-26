@@ -1,4 +1,4 @@
-package com.chat.app.configs;
+package com.web.app.configs;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;

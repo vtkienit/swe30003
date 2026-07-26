@@ -1,4 +1,4 @@
-package com.chat.app.exceptions;
+package com.web.app.exceptions;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 

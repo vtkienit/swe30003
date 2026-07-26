@@ -1,7 +1,9 @@
-package com.chat.app.repositories;
+package com.web.app.repositories;
 
-import com.chat.app.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.web.app.entities.User;
+
 import java.util.List;
 import java.util.Optional;
 

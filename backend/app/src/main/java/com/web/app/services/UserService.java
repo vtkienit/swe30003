@@ -1,18 +1,20 @@
-package com.chat.app.services;
+package com.web.app.services;
 
-import com.chat.app.dtos.UserLoginRequest;
-import com.chat.app.dtos.UserLoginResponse;
-import com.chat.app.dtos.UserRegisterRequest;
-import com.chat.app.dtos.UserResponse;
-import com.chat.app.entities.User;
-import com.chat.app.repositories.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.chat.app.exceptions.BaseException;
+
+import com.web.app.dtos.UserLoginRequest;
+import com.web.app.dtos.UserLoginResponse;
+import com.web.app.dtos.UserRegisterRequest;
+import com.web.app.dtos.UserResponse;
+import com.web.app.entities.User;
+import com.web.app.exceptions.BaseException;
+import com.web.app.repositories.UserRepository;
+
 import org.springframework.http.HttpStatus;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;

@@ -1,6 +1,5 @@
-package com.chat.app.configs;
+package com.web.app.configs;
 
-import com.chat.app.services.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +11,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.web.app.services.JwtService;
+
 import java.io.IOException;
 import java.util.List;
 

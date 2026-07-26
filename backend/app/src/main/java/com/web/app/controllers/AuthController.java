@@ -1,13 +1,14 @@
-package com.chat.app.controllers;
+package com.web.app.controllers;
 
-import com.chat.app.dtos.UserLoginRequest;
-import com.chat.app.dtos.UserLoginResponse;
-import com.chat.app.dtos.UserRegisterRequest;
-import com.chat.app.dtos.UserResponse;
-import com.chat.app.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import com.web.app.dtos.UserLoginRequest;
+import com.web.app.dtos.UserLoginResponse;
+import com.web.app.dtos.UserRegisterRequest;
+import com.web.app.dtos.UserResponse;
+import com.web.app.services.UserService;
 
 @RestController
 @RequestMapping("/api/auth")

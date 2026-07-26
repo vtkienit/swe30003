@@ -1,4 +1,4 @@
-package com.chat.app.entities;
+package com.web.app.entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,8 +21,6 @@ public class User {
     private String email;
 
     private String password;
-
-    private String color;
 
     private String role = "user";
 }

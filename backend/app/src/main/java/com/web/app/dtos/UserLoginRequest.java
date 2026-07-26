@@ -1,4 +1,4 @@
-package com.chat.app.dtos;
+package com.web.app.dtos;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
