@@ -55,7 +55,7 @@ public class UserService {
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setColor(randomAvatarColor());
+        // user.setColor(randomAvatarColor());
 
         // hash password
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -134,7 +134,6 @@ public class UserService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getColor(),
                 user.getRole()
         );
     }
