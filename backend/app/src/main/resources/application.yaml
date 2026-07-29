@@ -1,5 +1,10 @@
 spring:
   application:
     name: app
-  profiles:
-    active: local
+  datasource:
+    url: jdbc:postgresql://aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres
+    username: postgres.yqpmoeozauitrlwynwvr
+    password: Kienvu&0119
+  jpa:
+    hibernate:
+      ddl-auto: update

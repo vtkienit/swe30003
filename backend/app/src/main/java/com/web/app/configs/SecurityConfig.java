@@ -47,14 +47,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Public auth APIs
-                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/users/register", "/api/users/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/offerings/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").permitAll()
-
-                        // WebSocket handshake
-                        .requestMatchers("/ws/**").permitAll()
-
-                        // Chat/user APIs need login
-                        .requestMatchers("/api/conversations/**").authenticated()
 
                         // All other requests require authentication
                         .anyRequest().authenticated()

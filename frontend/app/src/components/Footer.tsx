@@ -1,71 +1,108 @@
+import { Truck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useLanguage } from "../contexts/LanguageProvider";
+import { useLanguage } from "../contexts/LanguageContext";
 
-const Footer = () => {
+function readRole() {
+  try {
+    return (
+      JSON.parse(localStorage.getItem("user") || "null") as {
+        role?: string;
+      } | null
+    )?.role?.toUpperCase() || "";
+  } catch {
+    return "";
+  }
+}
+
+export default function Footer() {
   const { t } = useLanguage();
+  const role = readRole();
+  const ordersLink =
+    role === "STAFF"
+      ? "/staff/orders"
+      : role === "DRIVER"
+        ? "/driver/shipments"
+        : "/orders";
+  const ordersLabel =
+    role === "STAFF"
+      ? t("headerStaffOrders")
+      : role === "DRIVER"
+        ? t("headerDriverShipments")
+        : t("headerMyOrders");
 
   return (
-    <footer className="border-t border-border bg-bg">
-      <div className="max-w-7xl mx-auto px-3 md:px-6 pt-7 md:pt-12 pb-7">
-        
-        {/* TOP GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-          
-          {/* BRAND */}
-          <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold text-primary">Vu Trung Kien</h2>
-            <p className="text-text-secondary leading-relaxed max-w-xs">
-              {t("heroDesc")}
+    <footer className="border-t border-slate-800 bg-[#07162d] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
+        <div className="flex flex-col justify-between gap-10 md:flex-row">
+          <div className="max-w-md">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
+                <Truck size={22} />
+              </span>
+              <span className="text-xl font-semibold">SmartFM</span>
+            </Link>
+            <p className="mt-5 leading-7 text-slate-400">
+              {t("footerDescription")}
             </p>
           </div>
 
-          {/* SHOP */}
-          <div>
-            <h4 className="text-text font-semibold mb-3 tracking-tight">
-              {t("menu")}
-            </h4>
-            <ul className="flex flex-col gap-2 text-text-secondary">
-              <li><Link className="hover:text-primary" to="/">{t("home")}</Link></li>
-              <li><Link className="hover:text-primary" to="/chats">{t("chats")}</Link></li>
-              <li><Link className="hover:text-primary" to="/support">{t("support")}</Link></li>
-              <li><Link className="hover:text-primary" to="/contact">{t("contact")}</Link></li>
-            </ul>
-          </div>
-
-          {/* SUPPORT */}
-          <div>
-            <h4 className="text-text font-semibold mb-3 tracking-tight">
-              {t("support")}
-            </h4>
-            <ul className="flex flex-col gap-2 text-text-secondary">
-              <li><Link className="hover:text-primary" to="/">{t("faq")}</Link></li>
-              <li><Link className="hover:text-primary" to="/">{t("manageProfile")}</Link></li>
-            </ul>
-          </div>
-
-          {/* CONTACT / INFO */}
-          <div>
-            <h4 className="text-text font-semibold mb-3 tracking-tight">
-              {t("contact")}
-            </h4>
-            <ul className="flex flex-col gap-2 text-text-secondary">
-              <li>Email: vtkien.it@gmail.com</li>
-              <li>Hotline: 0384816409</li>
-              <li>{t("monday")} - {t("friday")}: 8:00 AM - 5:00 PM</li>
-            </ul>
+          <div className="grid grid-cols-2 gap-x-14 gap-y-4 text-sm">
+            <Link to="/" className="text-slate-400 hover:text-blue-300">
+              {t("headerHome")}
+            </Link>
+            <Link to="/login" className="text-slate-400 hover:text-blue-300">
+              {t("login")}
+            </Link>
+            <Link
+              to="/offerings"
+              className="text-slate-400 hover:text-blue-300"
+            >
+              {t("headerOfferings")}
+            </Link>
+            <Link to="/register" className="text-slate-400 hover:text-blue-300">
+              {t("register")}
+            </Link>
+            <Link to="/#process" className="text-slate-400 hover:text-blue-300">
+              {t("headerProcess")}
+            </Link>
+            <Link
+              to={ordersLink}
+              className="text-slate-400 hover:text-blue-300"
+            >
+              {ordersLabel}
+            </Link>
+            {["CUSTOMER", "USER"].includes(role) && (
+              <>
+                <Link
+                  to="/shipments"
+                  className="text-slate-400 hover:text-blue-300"
+                >
+                  {t("headerMyShipments")}
+                </Link>
+                <Link
+                  to="/invoices"
+                  className="text-slate-400 hover:text-blue-300"
+                >
+                  {t("headerInvoices")}
+                </Link>
+              </>
+            )}
+            {role === "STAFF" && (
+              <Link
+                to="/staff/assignments"
+                className="text-slate-400 hover:text-blue-300"
+              >
+                {t("headerAssignments")}
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* DIVIDER */}
-        <div className="border-t border-border my-7" />
-
-        {/* BOTTOM */}
-        <div className="flex justify-center items-center text-sm text-text-secondary">
-          <span>© 2026 Vu Trung Kien. {t("rights")}.</span>
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-sm text-slate-500 sm:flex-row sm:justify-between">
+          <span>© 2026 SmartFM · ABC-Trans</span>
+          <span>{t("footerRights")}</span>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

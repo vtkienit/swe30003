@@ -22,5 +22,5 @@ public class User {
 
     private String password;
 
-    private String role = "user";
+    private String role = "CUSTOMER";
 }

@@ -13,4 +13,6 @@ public class UserResponse {
     private String name;
     private String email;
     private String role;
+    private Long branchId;
+    private String branchName;
 }

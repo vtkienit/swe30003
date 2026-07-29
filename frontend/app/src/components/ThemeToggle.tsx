@@ -1,4 +1,4 @@
-import { useTheme } from "../contexts/ThemeProvider";
+import { useTheme } from "../contexts/ThemeContext";
 import LightIcon from "../assets/icons/light.svg?react";
 import DarkIcon from "../assets/icons/dark.svg?react";
 import clsx from "clsx";
@@ -20,9 +20,12 @@ const ThemeToggle = () => {
         )}
       </div>
 
-      <div className={clsx
-        ("w-[18px] h-[18px] bg-white rounded-full absolute top-[1px] left-[1px] transition-all duration-200"
-        , theme === "dark" && "left-[26px]")} />
+      <div
+        className={clsx(
+          "absolute left-[1px] top-[1px] h-[18px] w-[18px] rounded-full bg-white transition-all duration-200",
+          theme === "dark" && "left-[26px]",
+        )}
+      />
     </button>
   );
 };

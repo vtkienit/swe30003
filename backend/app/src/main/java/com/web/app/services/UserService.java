@@ -1,46 +1,39 @@
 package com.web.app.services;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import com.web.app.dtos.UserLoginRequest;
 import com.web.app.dtos.UserLoginResponse;
 import com.web.app.dtos.UserRegisterRequest;
 import com.web.app.dtos.UserResponse;
+import com.web.app.entities.Branch;
 import com.web.app.entities.User;
 import com.web.app.exceptions.BaseException;
+import com.web.app.repositories.DriverRepository;
+import com.web.app.repositories.StaffRepository;
 import com.web.app.repositories.UserRepository;
-
 import org.springframework.http.HttpStatus;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class UserService {
 
-    private static final List<String> AVATAR_COLORS = List.of(
-            "#80CBC4", "#4DB6AC", // teal
-            "#81D4FA", "#4FC3F7", // blue
-            "#64B5F6", "#5C6BC0", // blue-indigo
-            "#9575CD", "#BA68C8", // purple
-            "#F06292", "#EC407A", // pink
-            "#FF8A65", "#FF7043", // orange
-            "#FFB74D", "#FFA726", // amber
-            "#AED581", "#9CCC65", // green
-            "#4DD0E1", "#26C6DA", // cyan
-            "#7986CB", "#7E57C2"  // indigo
-    );
-
     private final UserRepository userRepository;
+    private final StaffRepository staffRepository;
+    private final DriverRepository driverRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public UserService(
+            UserRepository userRepository,
+            StaffRepository staffRepository,
+            DriverRepository driverRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
+        this.staffRepository = staffRepository;
+        this.driverRepository = driverRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -55,7 +48,7 @@ public class UserService {
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        // user.setColor(randomAvatarColor());
+        user.setRole("CUSTOMER");
 
         // hash password
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -92,35 +85,6 @@ public class UserService {
                 .toList();
     }
 
-    public Page<UserResponse> getAllUsers(int page, int size) {
-        if (page < 0) {
-            throw new BaseException("Page must be greater than or equal to 0", HttpStatus.BAD_REQUEST);
-        }
-
-        if (size <= 0) {
-            throw new BaseException("Size must be greater than 0", HttpStatus.BAD_REQUEST);
-        }
-
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by("id").ascending()
-        );
-
-        return userRepository.findAll(pageable)
-                .map(this::toResponse);
-    }
-
-    public List<UserResponse> getAllUsersExceptCurrentUser(Long currentUserId) {
-        if (!userRepository.existsById(currentUserId))
-            throw new BaseException("User not found", HttpStatus.NOT_FOUND);
-
-        return userRepository.findByIdNot(currentUserId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
     public UserResponse getUserByEmail(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -130,16 +94,32 @@ public class UserService {
     }
 
     private UserResponse toResponse(User user) {
+        Branch branch = getBranch(user);
+
         return new UserResponse(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getRole()
+                user.getRole(),
+                branch == null ? null : branch.getId(),
+                branch == null ? null : branch.getName()
         );
     }
 
-    private String randomAvatarColor() {
-        int index = ThreadLocalRandom.current().nextInt(AVATAR_COLORS.size());
-        return AVATAR_COLORS.get(index);
+    private Branch getBranch(User user) {
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("STAFF")) {
+            return staffRepository.findById(user.getId())
+                    .map(staff -> staff.getBranch())
+                    .orElse(null);
+        }
+
+        if (user.getRole() != null && user.getRole().equalsIgnoreCase("DRIVER")) {
+            return driverRepository.findById(user.getId())
+                    .map(driver -> driver.getBranch())
+                    .orElse(null);
+        }
+
+        return null;
     }
+
 }

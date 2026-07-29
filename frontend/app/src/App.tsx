@@ -1,25 +1,45 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Chats from "./pages/Chats";
-import Support from "./pages/Support";
-import Contact from "./pages/Contact";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
+const CreateShipmentOrder = lazy(() => import("./pages/CreateShipmentOrder"));
+const CustomerShipments = lazy(() => import("./pages/CustomerShipments"));
+const DriverShipments = lazy(() => import("./pages/DriverShipments"));
+const Home = lazy(() => import("./pages/Home"));
+const Invoices = lazy(() => import("./pages/Invoices"));
+const Login = lazy(() => import("./pages/Login"));
+const MyOrders = lazy(() => import("./pages/MyOrders"));
+const Register = lazy(() => import("./pages/Register"));
+const ShipmentOfferings = lazy(() => import("./pages/ShipmentOfferings"));
+const StaffAssignments = lazy(() => import("./pages/StaffAssignments"));
+const StaffOrders = lazy(() => import("./pages/StaffOrders"));
 
 function App() {
-
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/chats" element={<Chats />} />
-        <Route path="/support" element={<Support />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-bg font-semibold text-primary">
+            SmartFM...
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/offerings" element={<ShipmentOfferings />} />
+          <Route path="/orders/new" element={<CreateShipmentOrder />} />
+          <Route path="/orders" element={<MyOrders />} />
+          <Route path="/shipments" element={<CustomerShipments />} />
+          <Route path="/invoices" element={<Invoices />} />
+          <Route path="/driver/shipments" element={<DriverShipments />} />
+          <Route path="/staff/orders" element={<StaffOrders />} />
+          <Route path="/staff/assignments" element={<StaffAssignments />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
-  )
+  );
 }
 
 export default App

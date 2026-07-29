@@ -1,7 +1,7 @@
-import Header from "../components/Header/Header";
-import Footer from "../components/Footer"
+import Footer from "../components/Footer";
+import Header from "../components/Header";
 
-function MainLayout({ children }: { children: React.ReactNode }) {
+export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
@@ -10,5 +10,3 @@ function MainLayout({ children }: { children: React.ReactNode }) {
     </>
   );
 }
-
-export default MainLayout;

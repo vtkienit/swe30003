@@ -1,325 +1,199 @@
-import React, { useState, useEffect } from "react";
-import MainLayout from "../layouts/MainLayout";
-import { Helmet } from "react-helmet-async";
-import { useLanguage } from "../contexts/LanguageProvider";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import {
-  ShieldCheck,
-  ChevronRight,
-  Loader2,
-  AlertCircle,
-  MessageCircle,
-  Users,
+  ArrowRight,
+  CheckCircle2,
+  CircleDollarSign,
+  ClipboardCheck,
+  MapPinned,
+  PackageCheck,
+  Truck,
+  Weight,
 } from "lucide-react";
-import UserCard from "../components/UserCard";
-import bannerImg from "../assets/images/home_banner.png";
-import useDragScroll from "../hooks/useDragScroll";
-import { useNavigate } from "react-router-dom";
-
-type ChatUser = {
-  id: number;
-  name: string;
-  email: string;
-  color: string;
-  role: string;
-};
-
-type ApiErrorResponse = {
-  message?: string;
-};
-
-const API_URL = "http://localhost:8080";
+import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
+import ShipmentOfferingCard from "../components/ShipmentOfferingCard";
+import {
+  getShipmentOfferings,
+  type ShipmentOffering,
+} from "../config/api";
+import { useLanguage } from "../contexts/LanguageContext";
+import MainLayout from "../layouts/MainLayout";
 
 export default function Home() {
   const { t } = useLanguage();
-  const navigate = useNavigate();
-
-  const [users, setUsers] = useState<ChatUser[]>([]);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
-  const [usersError, setUsersError] = useState("");
-
-  const usersSlider = useDragScroll();
-
-  type UsersPageResponse = {
-    content: ChatUser[];
-  };
-
-  const isJwtExpired = (token: string): boolean => {
-    try {
-      const payloadBase64 = token.split(".")[1];
-      const payload = JSON.parse(atob(payloadBase64));
-
-      if (!payload.exp) return true;
-
-      return payload.exp * 1000 < Date.now();
-    } catch {
-      return true;
-    }
-  };
-
-  const fetchUsers = async () => {
-    const token = localStorage.getItem("token");
-    const userJson = localStorage.getItem("user");
-
-    let currentUserId: number | null = null;
-
-    const isTokenValid = token && !isJwtExpired(token);
-
-    if (isTokenValid && userJson) {
-      try {
-        const currentUser = JSON.parse(userJson) as ChatUser;
-        currentUserId = currentUser.id;
-      } catch {
-        currentUserId = null;
-      }
-    }
-
-    setIsLoadingUsers(true);
-    setUsersError("");
-
-    try {
-      const response = await fetch(`${API_URL}/api/users?page=0&size=10`, {
-        method: "GET",
-      });
-
-      const data: ChatUser[] | UsersPageResponse | ApiErrorResponse = await response.json();
-
-      if (!response.ok) {
-        throw new Error((data as ApiErrorResponse).message || t("cannotLoadUsers"));
-      }
-
-      const userList = Array.isArray(data)
-        ? data
-        : (data as UsersPageResponse).content || [];
-
-      const visibleUsers =
-        currentUserId !== null
-          ? userList.filter((user) => user.id !== currentUserId)
-          : userList;
-
-      setUsers(visibleUsers.slice(0, 10));
-    } catch (error) {
-      if (error instanceof Error) {
-        setUsersError(error.message);
-      } else {
-        setUsersError(t("cannotLoadUsers"));
-      }
-    } finally {
-      setIsLoadingUsers(false);
-    }
-  };
+  const [offerings, setOfferings] = useState<ShipmentOffering[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetchUsers();
+    const controller = new AbortController();
+
+    getShipmentOfferings(controller.signal)
+      .then((data) => {
+        setOfferings(data.slice(0, 3));
+        setFailed(false);
+      })
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          setFailed(true);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
   }, []);
 
-  const handleChat = (userId: number) => {
-    const token = localStorage.getItem("token");
-
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    navigate(`/chats?userId=${userId}`);
-  };
+  const steps = [
+    [ClipboardCheck, t("homeStep1Title"), t("homeStep1Desc")],
+    [CircleDollarSign, t("homeStep2Title"), t("homeStep2Desc")],
+    [Truck, t("homeStep3Title"), t("homeStep3Desc")],
+    [PackageCheck, t("homeStep4Title"), t("homeStep4Desc")],
+  ] as const;
 
   return (
     <MainLayout>
       <Helmet>
-        <title>{t("home")}</title>
+        <title>{t("homePageTitle")} | SmartFM</title>
+        <meta name="description" content={t("homeHeroDesc")} />
       </Helmet>
 
-      {/* Hero */}
-      <section className="relative w-full h-[400px] md:h-[430px] overflow-hidden">
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <motion.img
-            initial={{ scale: 1.1 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1.5 }}
-            src={bannerImg}
-            className="w-full h-full object-cover brightness-[0.8]"
-            alt={t("homeHeroAlt")}
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 md:bg-black/20" />
-        </div>
-
-        <div className="relative z-10 h-full max-w-7xl mx-auto px-3 lg:px-8 flex items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h1 className="text-4xl md:text-7xl font-semibold text-white tracking-tight mb-6">
-              {t("slogan1")},<br />
-              {t("slogan2")}
-            </h1>
-
-            <p className="text-lg md:text-xl text-gray-200 mb-10 max-w-md">
-              {t("heroDesc")}
+      <section className="relative overflow-hidden bg-[#07162d] text-white">
+        <div className="absolute -right-40 -top-40 h-[540px] w-[540px] rounded-full bg-blue-600/25 blur-3xl" />
+        <div className="relative mx-auto grid min-h-[620px] max-w-7xl items-center gap-14 px-4 py-20 lg:grid-cols-2 lg:px-8">
+          <div>
+            <p className="inline-flex rounded-full border border-blue-300/25 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-blue-100">
+              {t("homeEyebrow")}
             </p>
+            <h1 className="mt-7 max-w-3xl text-5xl font-semibold leading-[1.06] tracking-[-0.045em] sm:text-6xl">
+              {t("homeHeroTitle")}{" "}
+              <span className="text-blue-400">{t("homeHeroHighlight")}</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">
+              {t("homeHeroDesc")}
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/offerings"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 font-semibold transition hover:bg-blue-500"
+              >
+                {t("homeViewAllOfferings")}
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
 
-            <button
-              onClick={() => navigate("/chats")}
-              className="bg-primary text-white font-semibold py-2 px-6 rounded-md hover:bg-primary/80 cursor-pointer"
-            >
-              {t("chatNow")}
-            </button>
-          </motion.div>
+          <div className="relative rounded-[2rem] border border-white/10 bg-white/[0.07] p-7 shadow-2xl backdrop-blur-xl">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600">
+              <MapPinned size={27} />
+            </span>
+            <h2 className="mt-6 text-2xl font-semibold">
+              {t("homeNetworkTitle")}
+            </h2>
+            <p className="mt-3 leading-7 text-slate-300">
+              {t("homeNetworkDesc")}
+            </p>
+            <ul className="mt-7 space-y-3">
+              {[
+                [Truck, t("homeNetworkFeature1")],
+                [CircleDollarSign, t("homeNetworkFeature2")],
+                [Weight, t("homeNetworkFeature3")],
+              ].map(([Icon, label]) => (
+                <li
+                  key={label as string}
+                  className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-4 text-slate-200"
+                >
+                  <Icon size={19} className="text-blue-400" />
+                  <span className="font-medium">{label as string}</span>
+                  <CheckCircle2
+                    size={17}
+                    className="ml-auto text-blue-400"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      {/* Users */}
-      <section className="py-12 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-3 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-            <div>
-              <span className="text-primary font-bold text-sm uppercase mb-2">
-                {t("chatNow")}
-              </span>
-
-              <h2 className="text-text text-2xl md:text-5xl font-semibold">
-                {t("hotUsers")}
+      <section id="offerings" className="scroll-mt-24 bg-bg-subtle py-20">
+        <div className="mx-auto max-w-7xl px-4 lg:px-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
+                {t("homeOfferingsEyebrow")}
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+                {t("homeOfferingsTitle")}
               </h2>
+              <p className="mt-4 leading-7 text-text-secondary">
+                {t("homeOfferingsDesc")}
+              </p>
             </div>
+            <Link
+              to="/offerings"
+              className="inline-flex shrink-0 items-center gap-2 font-semibold text-primary"
+            >
+              {t("homeViewAllOfferings")}
+              <ArrowRight size={18} />
+            </Link>
           </div>
 
-          <div className="flex justify-end">
-            <button
-              onClick={() => navigate("/chats")}
-              className="text-primary font-semibold flex items-center gap-2 cursor-pointer"
-            >
-              {t("viewAll")} <ChevronRight size={15} />
-            </button>
-          </div>
-
-          {isLoadingUsers && (
-            <div className="mt-4 flex items-center justify-center rounded-2xl border border-border bg-bg py-12">
-              <div className="flex items-center gap-3 text-text-secondary">
-                <Loader2 size={22} className="animate-spin" />
-                <span className="font-medium">{t("loadingUsers")}</span>
-              </div>
-            </div>
+          {loading && (
+            <p className="mt-10 rounded-2xl border border-border bg-bg p-10 text-center text-text-secondary">
+              {t("homeOfferingsLoading")}
+            </p>
           )}
-
-          {!isLoadingUsers && usersError && (
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-600">
-              <AlertCircle size={20} className="mt-0.5 shrink-0" />
-
-              <div>
-                <p className="font-semibold">{t("cannotLoadUsers")}</p>
-                <p className="mt-1 text-sm">{usersError}</p>
-              </div>
-            </div>
+          {!loading && failed && (
+            <p className="mt-10 rounded-2xl border border-red-200 bg-red-50 p-10 text-center text-red-700">
+              {t("homeOfferingsError")}
+            </p>
           )}
-
-          {!isLoadingUsers && !usersError && users.length > 0 && (
-            <div
-              ref={usersSlider.sliderRef}
-              {...usersSlider.dragEvents}
-              className="
-                flex gap-3 lg:gap-5
-                overflow-x-auto hide-scrollbar
-                cursor-grab active:cursor-grabbing
-                select-none touch-pan-y
-                py-2 md:py-3
-              "
-            >
-              {users.map((user) => (
-                <UserCard
-                  key={user.id}
-                  id={user.id}
-                  name={user.name}
-                  email={user.email}
-                  color={user.color}
-                  className="w-[176px] lg:w-[220px] shrink-0"
-                  onChat={handleChat}
-                />
+          {!loading && !failed && offerings.length === 0 && (
+            <p className="mt-10 rounded-2xl border border-border bg-bg p-10 text-center text-text-secondary">
+              {t("homeOfferingsEmpty")}
+            </p>
+          )}
+          {!loading && !failed && offerings.length > 0 && (
+            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {offerings.map((offering) => (
+                <ShipmentOfferingCard key={offering.id} offering={offering} />
               ))}
             </div>
           )}
-
-          {!isLoadingUsers && !usersError && users.length === 0 && (
-            <div className="mt-4 rounded-2xl border border-border bg-bg py-12 text-center">
-              <p className="text-lg font-semibold text-text">
-                {t("noUsersFound")}
-              </p>
-
-              <p className="mt-2 text-text-secondary">
-                {t("noUsersAvailable")}
-              </p>
-            </div>
-          )}
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-12 md:py-14 border-t border-border">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
-            <FeatureCard
-              icon={
-                <MessageCircle
-                  className="text-primary/70"
-                  size={40}
-                  strokeWidth={1}
-                />
-              }
-              title={t("realtimeMessaging")}
-              desc={t("realtimeMessagingDesc")}
-            />
-
-            <FeatureCard
-              icon={
-                <Users
-                  className="text-primary/70"
-                  size={40}
-                  strokeWidth={1}
-                />
-              }
-              title={t("connectWithPeople")}
-              desc={t("connectWithPeopleDesc")}
-            />
-
-            <FeatureCard
-              icon={
-                <ShieldCheck
-                  className="text-primary/70"
-                  size={40}
-                  strokeWidth={1}
-                />
-              }
-              title={t("secureChat")}
-              desc={t("secureChatDesc")}
-            />
+      <section id="process" className="scroll-mt-24 bg-bg py-20">
+        <div className="mx-auto max-w-7xl px-4 lg:px-8">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
+            {t("homeProcessEyebrow")}
+          </p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-text sm:text-4xl">
+            {t("homeProcessTitle")}
+          </h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {steps.map(([Icon, title, description], index) => (
+              <article
+                key={title}
+                className="rounded-3xl border border-border bg-bg-subtle p-6"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
+                  <Icon size={21} />
+                </span>
+                <p className="mt-6 text-sm font-bold text-primary">
+                  0{index + 1}
+                </p>
+                <h3 className="mt-2 text-xl font-semibold text-text">{title}</h3>
+                <p className="mt-3 text-sm leading-6 text-text-secondary">
+                  {description}
+                </p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
     </MainLayout>
-  );
-}
-
-function FeatureCard({
-  icon,
-  title,
-  desc,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <div className="w-24 h-24 rounded-full border border-border bg-bg flex items-center justify-center mb-5 shadow-sm hover:scale-110 transition-transform duration-500">
-        {icon}
-      </div>
-
-      <h4 className="text-text text-2xl font-semibold mb-4 tracking-tight">
-        {title}
-      </h4>
-
-      <p className="text-text-secondary text-base max-w-xs">{desc}</p>
-    </div>
   );
 }
