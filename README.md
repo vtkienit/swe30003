@@ -4,6 +4,8 @@
 
 SmartFM is a web-based fleet management system developed for ABC-Trans. It connects customers, staff and drivers throughout the shipment process, from order creation to delivery and invoice payment.
 
+Demo video: [Google Drive](https://drive.google.com/drive/folders/1aj7Ch1JcNH74tKKVI8r_HOC07_3VinFv?hl=vi)
+
 ## Implemented Features
 
 - Customer registration and JWT-based login.
