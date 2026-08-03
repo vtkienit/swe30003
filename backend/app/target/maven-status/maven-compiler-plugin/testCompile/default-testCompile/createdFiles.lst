@@ -1,0 +1,6 @@
+com\web\app\AppApplicationTests.class
+com\web\app\services\ShipmentOrderServiceTest.class
+com\web\app\services\AssignmentServiceTest.class
+com\web\app\services\UserServiceTest.class
+com\web\app\services\InvoiceServiceTest.class
+com\web\app\services\ShipmentServiceTest.class

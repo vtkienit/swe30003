@@ -1,0 +1,1 @@
+import{n as e}from"./client-Dshhax-y.js";function t(t,n=`PENDING_ASSIGNMENT`,r){return e(`/api/shipments?status=${n}`,t,{signal:r})}function n(t,n,r){return e(`/api/shipments/my?status=${n}`,t,{signal:r})}function r(t,n,r,i){return e(`/api/shipments/${t}/tracking?${new URLSearchParams({status:n,currentLocation:r})}`,i,{method:`PATCH`})}export{t as n,r,n as t};

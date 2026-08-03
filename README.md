@@ -80,9 +80,17 @@ Open `http://localhost:5173`. The frontend uses `http://localhost:8080` as the d
 
 ## Demo Accounts & Scenarios
 
-Demo credentials are not stored in the source code. Customers can create an account from the Register page; Staff and Driver accounts must already exist in the connected database.
+Use the following demo accounts to test each role and the complete workflow:
 
-1. Customer registers, logs in and creates a shipment order.
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | `kien@gmail.com` | `kien1234*` |
+| Staff | `hoan@gmail.com` | `hoan1234*` |
+| Driver | `minh@gmail.com` | `minh1234*` |
+
+> **Note:** To complete the workflow correctly, the Customer must select a shipment offering from **SmartFM Hanoi**, which is the branch assigned to the demo Staff and Driver.
+
+1. Customer logs in and creates a shipment order.
 2. Staff prepares a price, then the customer confirms the order.
 3. Staff assigns a suitable driver and vehicle.
 4. Driver updates shipment tracking; the customer views the delivery and pays the invoice through simulated payment.
