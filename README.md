@@ -43,22 +43,40 @@ Requirements: Java 21, Node.js, npm and PostgreSQL access. For Visual Studio Cod
 
 Open the project root folder in Visual Studio Code, then use two integrated terminals:
 
-1. Start the backend:
+### Option 1: Run from Source Code
 
-   ```powershell
-   cd backend/app
-   .\mvnw.cmd spring-boot:run
-   ```
+Start the backend:
 
-2. Start the frontend in another terminal:
+```powershell
+cd backend/app
+.\mvnw.cmd spring-boot:run
+```
 
-   ```powershell
-   cd frontend/app
-   npm install
-   npm run dev
-   ```
+Start the frontend in another terminal:
 
-3. Open `http://localhost:5173`. The frontend uses `http://localhost:8080` as the default backend URL.
+```powershell
+cd frontend/app
+npm install
+npm run dev
+```
+
+### Option 2: Run Pre-built Files
+
+Run the backend JAR:
+
+```powershell
+cd backend/app/target
+java -jar app-0.0.1-SNAPSHOT.jar
+```
+
+Serve the built frontend in another terminal:
+
+```powershell
+cd frontend/app/dist
+npx serve -s . -l 5173
+```
+
+Open `http://localhost:5173`. The frontend uses `http://localhost:8080` as the default backend URL.
 
 ## Demo Accounts & Scenarios
 
