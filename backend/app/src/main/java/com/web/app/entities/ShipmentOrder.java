@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
 
+// Store a customer request and its prepared price
 @Entity
 @Table(name = "shipment_orders")
 @Getter

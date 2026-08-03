@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Link one shipment with its reserved driver and vehicle
 @Entity
 @Table(name = "assignments")
 @Getter

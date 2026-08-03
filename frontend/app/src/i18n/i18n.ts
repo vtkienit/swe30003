@@ -1,3 +1,4 @@
+// Keep Vietnamese and English interface text in one place
 export const translations = {
   vi: {
     home: "Trang chủ",
@@ -170,6 +171,9 @@ export const translations = {
     staffPriceOrder: "Nhập báo giá",
     staffDistance: "Khoảng cách",
     staffDistancePlaceholder: "Nhập khoảng cách",
+    staffSuggestedPrice: "Giá tiền đề xuất",
+    staffSuggestedPricePlaceholder: "Nhập giá tiền",
+    staffSuggestedPriceHint: "Tự tính theo đơn giá/km × khoảng cách và có thể chỉnh sửa.",
     staffExpectedDelivery: "Thời gian giao dự kiến",
     staffSendPrice: "Gửi báo giá",
     staffReject: "Từ chối đơn",
@@ -505,6 +509,9 @@ export const translations = {
     staffPriceOrder: "Enter pricing",
     staffDistance: "Distance",
     staffDistancePlaceholder: "Enter the distance",
+    staffSuggestedPrice: "Suggested price",
+    staffSuggestedPricePlaceholder: "Enter the price",
+    staffSuggestedPriceHint: "Calculated from price/km × distance and can be edited.",
     staffExpectedDelivery: "Expected delivery time",
     staffSendPrice: "Send pricing",
     staffReject: "Reject order",

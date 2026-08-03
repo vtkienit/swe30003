@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Store vehicle capacity and availability details
 @Entity
 @Table(name = "vehicles")
 @Getter

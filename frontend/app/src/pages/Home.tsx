@@ -15,16 +15,18 @@ import ShipmentOfferingCard from "../components/ShipmentOfferingCard";
 import {
   getShipmentOfferings,
   type ShipmentOffering,
-} from "../config/api";
+} from "../api/shipmentOfferingApi";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
+// Display the public homepage and featured offerings
 export default function Home() {
   const { t } = useLanguage();
   const [offerings, setOfferings] = useState<ShipmentOffering[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
+  // Load three offerings for the homepage preview
   useEffect(() => {
     const controller = new AbortController();
 
@@ -45,6 +47,7 @@ export default function Home() {
     return () => controller.abort();
   }, []);
 
+  // Build the four main order steps
   const steps = [
     [ClipboardCheck, t("homeStep1Title"), t("homeStep1Desc")],
     [CircleDollarSign, t("homeStep2Title"), t("homeStep2Desc")],

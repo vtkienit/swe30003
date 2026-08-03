@@ -3,8 +3,8 @@ package com.web.app.dtos;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
+// Return account, role and branch details
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor

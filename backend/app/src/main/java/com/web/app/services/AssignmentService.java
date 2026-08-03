@@ -19,10 +19,10 @@ import com.web.app.repositories.VehicleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 
+// Manage driver and vehicle assignments
 @Service
 public class AssignmentService {
 
@@ -42,6 +42,7 @@ public class AssignmentService {
     private final StaffRepository staffRepository;
     private final UserRepository userRepository;
 
+    // Inject repositories used by the assignment workflow
     public AssignmentService(
             AssignmentRepository assignmentRepository,
             ShipmentRepository shipmentRepository,
@@ -58,6 +59,7 @@ public class AssignmentService {
         this.userRepository = userRepository;
     }
 
+    // Reserve the first suitable driver and vehicle
     @Transactional
     public AssignmentResponse createAssignment(Long shipmentId, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
@@ -121,6 +123,7 @@ public class AssignmentService {
         return toResponse(assignmentRepository.save(assignment));
     }
 
+    // Load assignments from the staff branch
     public List<AssignmentResponse> getAssignments(String status, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         Long branchId = staff.getBranch().getId();
@@ -145,6 +148,7 @@ public class AssignmentService {
                 .toList();
     }
 
+    // Load one assignment from the current staff branch
     public AssignmentResponse getAssignmentById(Long assignmentId, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         Assignment assignment = getAssignment(assignmentId);
@@ -152,6 +156,7 @@ public class AssignmentService {
         return toResponse(assignment);
     }
 
+    // Load available drivers from the staff branch
     public List<DriverResponse> getAvailableDrivers(Long branchId, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         requireStaffBranch(branchId, staff);
@@ -167,11 +172,8 @@ public class AssignmentService {
                 .toList();
     }
 
-    public List<VehicleResponse> getAvailableVehicles(
-            Long branchId,
-            double minCapacityKg,
-            Long currentUserId
-    ) {
+    // Load vehicles that can carry the shipment weight
+    public List<VehicleResponse> getAvailableVehicles(Long branchId, double minCapacityKg, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         requireStaffBranch(branchId, staff);
 
@@ -193,6 +195,7 @@ public class AssignmentService {
                 .toList();
     }
 
+    // Replace reserved resources before approval
     @Transactional
     public AssignmentResponse updateResources(
             Long assignmentId,
@@ -248,12 +251,9 @@ public class AssignmentService {
         return toResponse(assignmentRepository.save(assignment));
     }
 
+    // Approve or cancel a pending assignment
     @Transactional
-    public AssignmentResponse updateStatus(
-            Long assignmentId,
-            String status,
-            Long currentUserId
-    ) {
+    public AssignmentResponse updateStatus(Long assignmentId, String status, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         Assignment assignment = getAssignment(assignmentId);
         requireSameBranch(assignment.getShipment(), staff);
@@ -272,6 +272,7 @@ public class AssignmentService {
         return toResponse(assignmentRepository.save(assignment));
     }
 
+    // Assign reserved resources to the shipment
     private void approveAssignment(Assignment assignment, Staff staff) {
         requirePendingApproval(assignment);
 
@@ -305,6 +306,7 @@ public class AssignmentService {
         vehicleRepository.save(vehicle);
     }
 
+    // Release resources from a cancelled proposal
     private void cancelAssignment(Assignment assignment, Staff staff) {
         requirePendingApproval(assignment);
 
@@ -319,6 +321,7 @@ public class AssignmentService {
         vehicleRepository.save(assignment.getVehicle());
     }
 
+    // Load an available driver from the required branch
     private Driver getAvailableDriver(Long driverId, Long branchId) {
         Driver driver = driverRepository.findById(driverId)
                 .orElseThrow(() -> new BaseException("Driver not found", HttpStatus.NOT_FOUND));
@@ -335,6 +338,7 @@ public class AssignmentService {
         return driver;
     }
 
+    // Load an available vehicle with enough capacity
     private Vehicle getSuitableVehicle(Long vehicleId, Long branchId, double weightKg) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new BaseException("Vehicle not found", HttpStatus.NOT_FOUND));
@@ -351,6 +355,7 @@ public class AssignmentService {
         return vehicle;
     }
 
+    // Load the staff profile and validate its role
     private Staff getStaff(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BaseException("User not found", HttpStatus.NOT_FOUND));
@@ -369,6 +374,7 @@ public class AssignmentService {
                 ));
     }
 
+    // Load one shipment or return a not-found error
     private Shipment getShipment(Long shipmentId) {
         return shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new BaseException(
@@ -377,6 +383,7 @@ public class AssignmentService {
                 ));
     }
 
+    // Load one assignment or return a not-found error
     private Assignment getAssignment(Long assignmentId) {
         return assignmentRepository.findById(assignmentId)
                 .orElseThrow(() -> new BaseException(
@@ -385,6 +392,7 @@ public class AssignmentService {
                 ));
     }
 
+    // Ensure staff and shipment belong to the same branch
     private void requireSameBranch(Shipment shipment, Staff staff) {
         Long shipmentBranchId = shipment.getOrder().getOffering().getBranch().getId();
         Long staffBranchId = staff.getBranch().getId();
@@ -397,6 +405,7 @@ public class AssignmentService {
         }
     }
 
+    // Ensure staff can access the requested branch
     private void requireStaffBranch(Long branchId, Staff staff) {
         if (!staff.getBranch().getId().equals(branchId)) {
             throw new BaseException(
@@ -406,6 +415,7 @@ public class AssignmentService {
         }
     }
 
+    // Ensure the assignment is waiting for staff review
     private void requirePendingApproval(Assignment assignment) {
         if (!PENDING_APPROVAL.equals(assignment.getStatus())) {
             throw new BaseException(
@@ -415,6 +425,7 @@ public class AssignmentService {
         }
     }
 
+    // Convert an assignment status to its stored format
     private String normalizeStatus(String status) {
         if (status == null || status.isBlank()) {
             throw new BaseException("Status is required", HttpStatus.BAD_REQUEST);
@@ -423,12 +434,14 @@ public class AssignmentService {
         return status.trim().toUpperCase();
     }
 
+    // Reject statuses outside the assignment workflow
     private void validateStatus(String status) {
         if (!List.of(PENDING_APPROVAL, APPROVED, COMPLETED, CANCELLED).contains(status)) {
             throw new BaseException("Invalid assignment status", HttpStatus.BAD_REQUEST);
         }
     }
 
+    // Convert an assignment entity to API data
     private AssignmentResponse toResponse(Assignment assignment) {
         User staff = assignment.getReviewedByStaff();
 
@@ -455,6 +468,7 @@ public class AssignmentService {
         );
     }
 
+    // Convert a driver entity to API data
     private DriverResponse toDriverResponse(Driver driver) {
         return new DriverResponse(
                 driver.getUserId(),
@@ -466,6 +480,7 @@ public class AssignmentService {
         );
     }
 
+    // Convert a vehicle entity to API data
     private VehicleResponse toVehicleResponse(Vehicle vehicle) {
         return new VehicleResponse(
                 vehicle.getId(),

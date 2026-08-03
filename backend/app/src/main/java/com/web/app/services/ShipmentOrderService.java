@@ -14,10 +14,10 @@ import com.web.app.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Manage the shipment order workflow
 @Service
 public class ShipmentOrderService {
 
@@ -34,6 +34,7 @@ public class ShipmentOrderService {
     private final StaffRepository staffRepository;
     private final UserRepository userRepository;
 
+    // Inject repositories and follow-up workflow services
     public ShipmentOrderService(
             ShipmentOrderRepository shipmentOrderRepository,
             ShipmentOfferingRepository shipmentOfferingRepository,
@@ -50,6 +51,7 @@ public class ShipmentOrderService {
         this.userRepository = userRepository;
     }
 
+    // Create an order that waits for staff pricing
     @Transactional
     public ShipmentOrderResponse createOrder(ShipmentOrderRequest request, Long currentUserId) {
         User customer = getUser(currentUserId);
@@ -77,6 +79,7 @@ public class ShipmentOrderService {
         return toResponse(shipmentOrderRepository.save(order));
     }
 
+    // Load all orders owned by the current customer
     public List<ShipmentOrderResponse> getMyOrders(Long currentUserId) {
         User customer = getUser(currentUserId);
         requireCustomer(customer);
@@ -88,6 +91,7 @@ public class ShipmentOrderService {
                 .toList();
     }
 
+    // Load orders from the staff branch
     public List<ShipmentOrderResponse> getOrders(String status, Long currentUserId) {
         Staff staff = getStaffProfile(getUser(currentUserId));
         Long branchId = staff.getBranch().getId();
@@ -112,6 +116,7 @@ public class ShipmentOrderService {
                 .toList();
     }
 
+    // Load one order visible to the current user
     public ShipmentOrderResponse getOrderById(Long orderId, Long currentUserId) {
         User currentUser = getUser(currentUserId);
         ShipmentOrder order = getOrder(orderId);
@@ -126,12 +131,9 @@ public class ShipmentOrderService {
         return toResponse(order);
     }
 
+    // Update order details before staff pricing
     @Transactional
-    public ShipmentOrderResponse updateOrder(
-            Long orderId,
-            ShipmentOrderRequest request,
-            Long currentUserId
-    ) {
+    public ShipmentOrderResponse updateOrder(Long orderId, ShipmentOrderRequest request, Long currentUserId) {
         User customer = getUser(currentUserId);
         requireCustomer(customer);
 
@@ -151,10 +153,12 @@ public class ShipmentOrderService {
         return toResponse(shipmentOrderRepository.save(order));
     }
 
+    // Save the price prepared by staff
     @Transactional
     public ShipmentOrderResponse priceOrder(
             Long orderId,
             double distanceKm,
+            double estimatedAmount,
             LocalDateTime expectedDeliveryAt,
             Long currentUserId
     ) {
@@ -170,8 +174,15 @@ public class ShipmentOrderService {
             );
         }
 
-        if (distanceKm <= 0) {
+        if (!Double.isFinite(distanceKm) || distanceKm <= 0) {
             throw new BaseException("Distance must be greater than 0", HttpStatus.BAD_REQUEST);
+        }
+
+        if (!Double.isFinite(estimatedAmount) || estimatedAmount <= 0) {
+            throw new BaseException(
+                    "Estimated amount must be greater than 0",
+                    HttpStatus.BAD_REQUEST
+            );
         }
 
         if (expectedDeliveryAt == null
@@ -184,13 +195,14 @@ public class ShipmentOrderService {
 
         order.setDistanceKm(distanceKm);
         order.setExpectedDeliveryAt(expectedDeliveryAt);
-        order.setEstimatedAmount(distanceKm * order.getOffering().getPricePerKm());
+        order.setEstimatedAmount(estimatedAmount);
         order.setProcessedByStaff(staff.getUser());
         order.setStatus(PRICE_READY);
 
         return toResponse(shipmentOrderRepository.save(order));
     }
 
+    // Confirm, cancel or reject an order
     @Transactional
     public ShipmentOrderResponse updateStatus(
             Long orderId,
@@ -219,6 +231,7 @@ public class ShipmentOrderService {
         return toResponse(shipmentOrderRepository.save(order));
     }
 
+    // Create shipment and invoice after confirmation
     private void confirmOrder(ShipmentOrder order, User customer) {
         requireCustomer(customer);
         requireOwner(order, customer.getId());
@@ -235,6 +248,7 @@ public class ShipmentOrderService {
         invoiceService.createInvoice(order);
     }
 
+    // Cancel an order owned by the current customer
     private void cancelOrder(ShipmentOrder order, User customer) {
         requireCustomer(customer);
         requireOwner(order, customer.getId());
@@ -249,11 +263,8 @@ public class ShipmentOrderService {
         order.setStatus(CANCELLED);
     }
 
-    private void rejectOrder(
-            ShipmentOrder order,
-            Staff staff,
-            String rejectionReason
-    ) {
+    // Store the reason when staff rejects an order
+    private void rejectOrder(ShipmentOrder order, Staff staff, String rejectionReason) {
         requireSameBranch(order, staff);
 
         if (!PENDING_PRICE.equals(order.getStatus())) {
@@ -282,6 +293,7 @@ public class ShipmentOrderService {
         order.setStatus(REJECTED);
     }
 
+    // Ensure shipment weight fits the selected offering
     private void validateWeightLimit(double weightKg, ShipmentOffering offering) {
         if (weightKg > offering.getMaxWeightKg()) {
             throw new BaseException(
@@ -291,6 +303,7 @@ public class ShipmentOrderService {
         }
     }
 
+    // Copy editable request values into an order
     private void updateOrderDetails(ShipmentOrder order, ShipmentOrderRequest request) {
         order.setPickupAddress(request.getPickupAddress().trim());
         order.setRequestedPickupAt(request.getRequestedPickupAt());
@@ -298,11 +311,13 @@ public class ShipmentOrderService {
         order.setWeightKg(request.getWeightKg());
     }
 
+    // Load one user or return a not-found error
     private User getUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BaseException("User not found", HttpStatus.NOT_FOUND));
     }
 
+    // Load one order or return a not-found error
     private ShipmentOrder getOrder(Long orderId) {
         return shipmentOrderRepository.findById(orderId)
                 .orElseThrow(() -> new BaseException(
@@ -311,12 +326,14 @@ public class ShipmentOrderService {
                 ));
     }
 
+    // Ensure the customer owns the selected order
     private void requireOwner(ShipmentOrder order, Long userId) {
         if (!order.getCustomer().getId().equals(userId)) {
             throw new BaseException("You cannot change this shipment order", HttpStatus.FORBIDDEN);
         }
     }
 
+    // Ensure the current account has the customer role
     private void requireCustomer(User user) {
         String role = user.getRole();
 
@@ -326,12 +343,14 @@ public class ShipmentOrderService {
         }
     }
 
+    // Ensure the current account has the staff role
     private void requireStaff(User user) {
         if (!isStaff(user)) {
             throw new BaseException("Only staff can perform this action", HttpStatus.FORBIDDEN);
         }
     }
 
+    // Load the staff profile linked to an account
     private Staff getStaffProfile(User user) {
         requireStaff(user);
 
@@ -342,6 +361,7 @@ public class ShipmentOrderService {
                 ));
     }
 
+    // Ensure staff and order belong to the same branch
     private void requireSameBranch(ShipmentOrder order, Staff staff) {
         Long orderBranchId = order.getOffering().getBranch().getId();
         Long staffBranchId = staff.getBranch().getId();
@@ -354,10 +374,12 @@ public class ShipmentOrderService {
         }
     }
 
+    // Check whether an account has the staff role
     private boolean isStaff(User user) {
         return user.getRole() != null && user.getRole().equalsIgnoreCase("STAFF");
     }
 
+    // Convert an order status to its stored format
     private String normalizeStatus(String status) {
         if (status == null || status.isBlank()) {
             throw new BaseException("Status is required", HttpStatus.BAD_REQUEST);
@@ -366,12 +388,14 @@ public class ShipmentOrderService {
         return status.trim().toUpperCase();
     }
 
+    // Reject statuses outside the order workflow
     private void validateStatus(String status) {
         if (!List.of(PENDING_PRICE, PRICE_READY, CONFIRMED, REJECTED, CANCELLED).contains(status)) {
             throw new BaseException("Invalid shipment order status", HttpStatus.BAD_REQUEST);
         }
     }
 
+    // Convert an order entity to API data
     private ShipmentOrderResponse toResponse(ShipmentOrder order) {
         User staff = order.getProcessedByStaff();
 

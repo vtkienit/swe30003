@@ -17,10 +17,10 @@ import com.web.app.repositories.VehicleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Manage shipment visibility and tracking
 @Service
 public class ShipmentService {
 
@@ -50,6 +50,7 @@ public class ShipmentService {
     private final DriverRepository driverRepository;
     private final VehicleRepository vehicleRepository;
 
+    // Inject repositories used by shipment tracking
     public ShipmentService(
             ShipmentRepository shipmentRepository,
             AssignmentRepository assignmentRepository,
@@ -66,6 +67,7 @@ public class ShipmentService {
         this.vehicleRepository = vehicleRepository;
     }
 
+    // Create a shipment for a confirmed order
     public Shipment createShipment(ShipmentOrder order) {
         if (!CONFIRMED.equals(order.getStatus())) {
             throw new BaseException(
@@ -90,6 +92,7 @@ public class ShipmentService {
         return shipmentRepository.save(shipment);
     }
 
+    // Load shipments from the staff branch
     public List<ShipmentResponse> getShipments(String status, Long currentUserId) {
         Staff staff = getStaff(currentUserId);
         Long branchId = staff.getBranch().getId();
@@ -118,6 +121,7 @@ public class ShipmentService {
                 .toList();
     }
 
+    // Load active or completed shipments for one user
     public List<ShipmentResponse> getMyShipments(String status, Long currentUserId) {
         User user = getUser(currentUserId);
         String filter = status == null || status.isBlank()
@@ -143,6 +147,7 @@ public class ShipmentService {
         };
     }
 
+    // Load active or completed shipments assigned to a driver
     private List<ShipmentResponse> getDriverShipments(String filter, User user) {
         getDriver(user);
 
@@ -168,6 +173,7 @@ public class ShipmentService {
                 .toList();
     }
 
+    // Load active or completed shipments owned by a customer
     private List<ShipmentResponse> getCustomerShipments(String filter, Long customerId) {
         List<Shipment> shipments = ACTIVE.equals(filter)
                 ? shipmentRepository.findByOrder_Customer_IdAndStatusInOrderByIdDesc(
@@ -184,12 +190,14 @@ public class ShipmentService {
                 .toList();
     }
 
+    // Load one shipment visible to the current user
     public ShipmentResponse getShipmentById(Long shipmentId, Long currentUserId) {
         User currentUser = getUser(currentUserId);
         Shipment shipment = getShipment(shipmentId);
         return getShipmentResponse(shipment, currentUser);
     }
 
+    // Load the shipment created for one order
     public ShipmentResponse getShipmentByOrderId(Long orderId, Long currentUserId) {
         User currentUser = getUser(currentUserId);
         Shipment shipment = shipmentRepository.findByOrder_Id(orderId)
@@ -200,6 +208,7 @@ public class ShipmentService {
         return getShipmentResponse(shipment, currentUser);
     }
 
+    // Validate access before returning shipment details
     private ShipmentResponse getShipmentResponse(Shipment shipment, User currentUser) {
         String role = currentUser.getRole() == null
                 ? ""
@@ -225,6 +234,7 @@ public class ShipmentService {
         return toResponse(shipment, assignment);
     }
 
+    // Move tracking to the next allowed status
     @Transactional
     public ShipmentResponse updateTracking(
             Long shipmentId,
@@ -284,6 +294,7 @@ public class ShipmentService {
         return toResponse(shipmentRepository.save(shipment), assignment);
     }
 
+    // Release resources after successful delivery
     private void completeAssignment(Assignment assignment) {
         assignment.setStatus(COMPLETED);
         assignment.getDriver().setStatus(AVAILABLE);
@@ -294,6 +305,7 @@ public class ShipmentService {
         vehicleRepository.save(assignment.getVehicle());
     }
 
+    // Find the next allowed shipment status
     private String nextStatus(String currentStatus) {
         return switch (currentStatus) {
             case ASSIGNED -> PICKED_UP;
@@ -306,6 +318,7 @@ public class ShipmentService {
         };
     }
 
+    // Convert a shipment status to its stored format
     private String normalizeStatus(String status) {
         if (status == null || status.isBlank()) {
             throw new BaseException("Status is required", HttpStatus.BAD_REQUEST);
@@ -314,15 +327,18 @@ public class ShipmentService {
         return status.trim().toUpperCase();
     }
 
+    // Load one user or return a not-found error
     private User getUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BaseException("User not found", HttpStatus.NOT_FOUND));
     }
 
+    // Load a driver profile from its user id
     private Driver getDriver(Long userId) {
         return getDriver(getUser(userId));
     }
 
+    // Validate the role and load its driver profile
     private Driver getDriver(User user) {
         if (user.getRole() == null || !user.getRole().equalsIgnoreCase("DRIVER")) {
             throw new BaseException(
@@ -338,6 +354,7 @@ public class ShipmentService {
                 ));
     }
 
+    // Validate the role and load its staff profile
     private Staff getStaff(Long userId) {
         User user = getUser(userId);
 
@@ -355,6 +372,7 @@ public class ShipmentService {
                 ));
     }
 
+    // Load one shipment or return a not-found error
     private Shipment getShipment(Long shipmentId) {
         return shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new BaseException(
@@ -363,6 +381,7 @@ public class ShipmentService {
                 ));
     }
 
+    // Ensure the customer owns the selected shipment
     private void requireOwner(Shipment shipment, Long customerId) {
         if (!shipment.getOrder().getCustomer().getId().equals(customerId)) {
             throw new BaseException(
@@ -372,6 +391,7 @@ public class ShipmentService {
         }
     }
 
+    // Ensure staff and shipment belong to the same branch
     private void requireStaffBranch(Shipment shipment, Long staffId) {
         Staff staff = getStaff(staffId);
 
@@ -385,6 +405,7 @@ public class ShipmentService {
         }
     }
 
+    // Ensure the driver has an active shipment assignment
     private void requireAssignedDriver(Long shipmentId, Long driverId) {
         if (!driverRepository.existsById(driverId)) {
             throw new BaseException("Driver profile not found", HttpStatus.NOT_FOUND);
@@ -402,6 +423,7 @@ public class ShipmentService {
         }
     }
 
+    // Convert shipment and assignment entities to API data
     private ShipmentResponse toResponse(Shipment shipment, Assignment assignment) {
         return new ShipmentResponse(
                 shipment.getId(),
@@ -424,6 +446,7 @@ public class ShipmentService {
         );
     }
 
+    // Find the newest active assignment for a shipment
     private Assignment findActiveAssignment(Long shipmentId) {
         return assignmentRepository
                 .findFirstByShipment_IdAndStatusInOrderByIdDesc(

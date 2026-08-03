@@ -11,9 +11,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDate;
 
+// Link a staff account with its working branch
 @Entity
 @Table(name = "staffs")
 @Getter
@@ -32,8 +32,6 @@ public class Staff {
     @ManyToOne
     @JoinColumn(name = "branch_id", nullable = false)
     private Branch branch;
-
-    private String phoneNo;
 
     @Column(nullable = false)
     private LocalDate hireDate;

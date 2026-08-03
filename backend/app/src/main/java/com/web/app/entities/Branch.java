@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Store one operating branch of ABC-Trans
 @Entity
 @Table(name = "branches")
 @Getter

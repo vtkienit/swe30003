@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+// Verify login responses for each user role
 class UserServiceTest {
 
     @Mock
@@ -42,6 +43,7 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
+    // Include branch details for staff and driver logins
     @Test
     void staffAndDriverLoginResponsesIncludeTheirBranch() {
         Branch branch = new Branch();
@@ -79,12 +81,14 @@ class UserServiceTest {
         assertEquals("Ho Chi Minh Branch", driverResponse.getUser().getBranchName());
     }
 
+    // Mock account lookup and password validation
     private void mockLogin(User user, String password) {
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(password, user.getPassword())).thenReturn(true);
         when(jwtService.generateToken(user)).thenReturn("token-" + user.getId());
     }
 
+    // Create a user account for a login scenario
     private User createUser(Long id, String email, String role) {
         User user = new User();
         user.setId(id);
@@ -95,6 +99,7 @@ class UserServiceTest {
         return user;
     }
 
+    // Create login credentials for a test scenario
     private UserLoginRequest createLoginRequest(String email, String password) {
         UserLoginRequest request = new UserLoginRequest();
         request.setEmail(email);

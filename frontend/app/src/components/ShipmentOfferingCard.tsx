@@ -1,13 +1,14 @@
 import { ArrowRight, CircleDollarSign, MapPin, Truck, Weight } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { ShipmentOffering } from "../config/api";
+import type { ShipmentOffering } from "../api/shipmentOfferingApi";
 import { useLanguage } from "../contexts/LanguageContext";
 
-export default function ShipmentOfferingCard({
-  offering,
-}: {
+type ShipmentOfferingCardProps = {
   offering: ShipmentOffering;
-}) {
+};
+
+// Display the main information of one offering
+export default function ShipmentOfferingCard({ offering }: ShipmentOfferingCardProps) {
   const { lang, t } = useLanguage();
   const number = new Intl.NumberFormat(lang === "vi" ? "vi-VN" : "en-US", {
     maximumFractionDigits: 2,

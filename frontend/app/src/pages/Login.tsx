@@ -12,8 +12,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { loginUser } from "../api/userApi";
 import AuthLayout from "../components/AuthLayout";
-import { API_URL } from "../config/api";
 import { useLanguage } from "../contexts/LanguageContext";
 
 type LoginForm = {
@@ -23,30 +23,13 @@ type LoginForm = {
 
 type LoginErrors = Partial<LoginForm>;
 
-type LoginUser = {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  branchId: number | null;
-  branchName: string | null;
-};
-
-type LoginResponse = {
-  token: string;
-  user: LoginUser;
-};
-
-type ApiErrorResponse = {
-  message?: string;
-};
-
 type LoginLocationState = {
   registered?: boolean;
   email?: string;
   from?: string;
 };
 
+// Display and submit the login form
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,6 +45,7 @@ export default function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // Update the changed login field
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
@@ -70,6 +54,7 @@ export default function Login() {
     setApiError("");
   };
 
+  // Validate all fields before sending the form
   const validate = () => {
     const nextErrors: LoginErrors = {};
 
@@ -89,6 +74,7 @@ export default function Login() {
     return Object.keys(nextErrors).length === 0;
   };
 
+  // Login and save the returned user session
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -98,29 +84,10 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/users/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: form.email.trim(),
-          password: form.password,
-        }),
+      const loginData = await loginUser({
+        email: form.email.trim(),
+        password: form.password,
       });
-
-      const data = (await response.json().catch(() => ({}))) as
-        | LoginResponse
-        | ApiErrorResponse;
-
-      if (!response.ok) {
-        const message = (data as ApiErrorResponse).message;
-        throw new Error(
-          message === "Invalid email or password"
-            ? t("loginInvalidEmailOrPassword")
-            : message || t("loginFailed"),
-        );
-      }
-
-      const loginData = data as LoginResponse;
       const user = {
         ...loginData.user,
         role: loginData.user.role.toUpperCase(),
@@ -128,6 +95,7 @@ export default function Login() {
 
       localStorage.setItem("token", loginData.token);
       localStorage.setItem("user", JSON.stringify(user));
+      // Redirect each role to its main working page
       const roleHome =
         user.role === "STAFF"
           ? "/staff/orders"
@@ -139,8 +107,11 @@ export default function Login() {
         : roleHome;
       navigate(destination, { replace: true });
     } catch (error) {
+      const message = error instanceof Error ? error.message : "";
       setApiError(
-        error instanceof Error ? error.message : t("somethingWentWrong"),
+        message === "Invalid email or password"
+          ? t("loginInvalidEmailOrPassword")
+          : message || t("loginFailed"),
       );
     } finally {
       setIsSubmitting(false);

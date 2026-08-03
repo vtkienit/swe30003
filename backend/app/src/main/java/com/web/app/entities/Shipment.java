@@ -11,9 +11,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 
+// Store shipment progress and current location
 @Entity
 @Table(name = "shipments")
 @Getter

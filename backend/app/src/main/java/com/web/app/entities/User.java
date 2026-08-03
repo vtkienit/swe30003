@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Store account, contact and role information
 @Entity
 @Table(name = "users")
 @Getter
@@ -21,6 +22,10 @@ public class User {
     private String email;
 
     private String password;
+
+    private String phoneNo;
+
+    private String address;
 
     private String role = "CUSTOMER";
 }

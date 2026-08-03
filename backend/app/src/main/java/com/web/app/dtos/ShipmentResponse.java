@@ -2,9 +2,9 @@ package com.web.app.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.time.LocalDateTime;
 
+// Return shipment tracking and assignment details
 @Getter
 @AllArgsConstructor
 public class ShipmentResponse {

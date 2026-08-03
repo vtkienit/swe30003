@@ -20,13 +20,14 @@ import {
   getMyShipments,
   updateShipmentTracking,
   type Shipment,
-} from "../config/api";
+} from "../api/shipmentApi";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
 type NextStatus = "PICKED_UP" | "IN_TRANSIT" | "DELIVERED";
 type ShipmentFilter = "ACTIVE" | "COMPLETED";
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -38,6 +39,7 @@ function currentRole() {
   }
 }
 
+// Display assigned shipments and tracking controls
 export default function DriverShipments() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -53,6 +55,7 @@ export default function DriverShipments() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Load shipments assigned to the current driver
   useEffect(() => {
     if (!token || !isDriver) return;
 
@@ -88,6 +91,7 @@ export default function DriverShipments() {
     return () => controller.abort();
   }, [filter, isDriver, requestKey, t, token]);
 
+  // Redirect users without driver access
   if (!token) {
     return (
       <Navigate
@@ -117,7 +121,9 @@ export default function DriverShipments() {
     );
   }
 
+  // Format shipment values for the selected language
   const locale = lang === "vi" ? "vi-VN" : "en-US";
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -144,6 +150,7 @@ export default function DriverShipments() {
   };
   const steps = ["ASSIGNED", "PICKED_UP", "IN_TRANSIT", "DELIVERED"];
 
+  // Reload assigned shipments from the backend
   const reload = () => {
     setLoading(true);
     setError("");
@@ -151,10 +158,8 @@ export default function DriverShipments() {
     setRequestKey((value) => value + 1);
   };
 
-  const updateTracking = async (
-    shipment: Shipment,
-    targetStatus?: NextStatus,
-  ) => {
+  // Save the next status and current shipment location
+  const updateTracking = async (shipment: Shipment, targetStatus?: NextStatus) => {
     const nextStatus = targetStatus || nextStatuses[shipment.status];
     const currentLocation = locations[shipment.id]?.trim();
 
@@ -488,15 +493,14 @@ export default function DriverShipments() {
   );
 }
 
-function Detail({
-  icon,
-  label,
-  value,
-}: {
+type DetailProps = {
   icon: ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled shipment value
+function Detail({ icon, label, value }: DetailProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs text-text-tertiary">
@@ -508,13 +512,13 @@ function Detail({
   );
 }
 
-function Message({
-  type,
-  children,
-}: {
+type MessageProps = {
   type: "error" | "success";
   children: ReactNode;
-}) {
+};
+
+// Display an error or success message
+function Message({ type, children }: MessageProps) {
   return (
     <div
       className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm font-medium ${

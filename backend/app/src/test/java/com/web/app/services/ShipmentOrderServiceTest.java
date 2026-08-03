@@ -31,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+// Verify the complete shipment order workflow
 class ShipmentOrderServiceTest {
 
     @Mock
@@ -54,6 +55,7 @@ class ShipmentOrderServiceTest {
     @InjectMocks
     private ShipmentOrderService shipmentOrderService;
 
+    // Create new orders in the pending price stage
     @Test
     void createOrderCreatesAnOrderWaitingForPrice() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -78,6 +80,7 @@ class ShipmentOrderServiceTest {
         assertNull(response.getEstimatedAmount());
     }
 
+    // Reject weight above the selected offering limit
     @Test
     void createOrderRejectsWeightAboveOfferingLimit() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -96,6 +99,7 @@ class ShipmentOrderServiceTest {
         assertEquals("Weight exceeds the shipment offering limit", exception.getMessage());
     }
 
+    // Include cancelled orders in the customer order list
     @Test
     void customerAlsoGetsTheirCancelledOrders() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -113,8 +117,9 @@ class ShipmentOrderServiceTest {
         assertEquals("PENDING_PRICE", orders.get(1).getStatus());
     }
 
+    // Store the amount entered by staff during pricing
     @Test
-    void staffPricingCalculatesEstimatedAmountWithDouble() {
+    void staffPricingStoresStaffEnteredAmount() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
         User staff = createUser(4L, "Staff", "STAFF");
         ShipmentOrder order = createOrder(3L, customer, "PENDING_PRICE");
@@ -129,16 +134,18 @@ class ShipmentOrderServiceTest {
         ShipmentOrderResponse response = shipmentOrderService.priceOrder(
                 3L,
                 20.0,
+                275.0,
                 expectedDeliveryAt,
                 4L
         );
 
         assertEquals("PRICE_READY", response.getStatus());
         assertEquals(20.0, response.getDistanceKm());
-        assertEquals(300.0, response.getEstimatedAmount());
+        assertEquals(275.0, response.getEstimatedAmount());
         assertEquals(4L, response.getProcessedByStaffId());
     }
 
+    // Return only orders from the staff branch
     @Test
     void staffOnlyGetsOrdersFromTheirBranch() {
         User staff = createUser(4L, "Staff", "STAFF");
@@ -160,6 +167,7 @@ class ShipmentOrderServiceTest {
                 );
     }
 
+    // Prevent staff from pricing another branch's order
     @Test
     void staffCannotPriceAnOrderFromAnotherBranch() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -177,6 +185,7 @@ class ShipmentOrderServiceTest {
                 () -> shipmentOrderService.priceOrder(
                         3L,
                         20.0,
+                        300.0,
                         order.getRequestedPickupAt().plusHours(5),
                         4L
                 )
@@ -189,6 +198,7 @@ class ShipmentOrderServiceTest {
         );
     }
 
+    // Allow confirmation only after staff pricing
     @Test
     void customerCanConfirmOnlyAfterPriceIsReady() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -211,6 +221,7 @@ class ShipmentOrderServiceTest {
         assertEquals("Only an order with a ready price can be confirmed", exception.getMessage());
     }
 
+    // Create a shipment after customer confirmation
     @Test
     void customerConfirmationCreatesShipment() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -232,6 +243,7 @@ class ShipmentOrderServiceTest {
         verify(invoiceService).createInvoice(order);
     }
 
+    // Store the reason entered during staff rejection
     @Test
     void staffRejectionStoresTheReason() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -259,6 +271,7 @@ class ShipmentOrderServiceTest {
         assertEquals(4L, response.getProcessedByStaffId());
     }
 
+    // Require a reason before staff can reject an order
     @Test
     void staffCannotRejectWithoutAReason() {
         User customer = createUser(1L, "Customer", "CUSTOMER");
@@ -284,6 +297,7 @@ class ShipmentOrderServiceTest {
         assertEquals("Rejection reason is required", exception.getMessage());
     }
 
+    // Create an order request for a test scenario
     private ShipmentOrderRequest createRequest(Long offeringId, double weightKg) {
         ShipmentOrderRequest request = new ShipmentOrderRequest();
         request.setOfferingId(offeringId);
@@ -294,6 +308,7 @@ class ShipmentOrderServiceTest {
         return request;
     }
 
+    // Create an order entity for a test scenario
     private ShipmentOrder createOrder(Long id, User customer, String status) {
         ShipmentOrder order = new ShipmentOrder();
         order.setId(id);
@@ -308,6 +323,7 @@ class ShipmentOrderServiceTest {
         return order;
     }
 
+    // Create an offering entity for a test scenario
     private ShipmentOffering createOffering(Long id, double pricePerKm, double maxWeightKg) {
         Branch branch = createBranch(5L, "Ho Chi Minh Branch");
 
@@ -323,6 +339,7 @@ class ShipmentOrderServiceTest {
         return offering;
     }
 
+    // Create a staff profile for a test scenario
     private Staff createStaff(User user, Branch branch) {
         Staff staff = new Staff();
         staff.setUserId(user.getId());
@@ -331,6 +348,7 @@ class ShipmentOrderServiceTest {
         return staff;
     }
 
+    // Create a branch entity for a test scenario
     private Branch createBranch(Long id, String name) {
         Branch branch = new Branch();
         branch.setId(id);
@@ -339,6 +357,7 @@ class ShipmentOrderServiceTest {
         return branch;
     }
 
+    // Create a user account for a test scenario
     private User createUser(Long id, String name, String role) {
         User user = new User();
         user.setId(id);

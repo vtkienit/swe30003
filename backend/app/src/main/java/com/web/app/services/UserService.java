@@ -15,6 +15,7 @@ import com.web.app.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import java.util.List;
 
+// Manage user registration and login
 @Service
 public class UserService {
 
@@ -24,6 +25,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+    // Inject account data access and security helpers
     public UserService(
             UserRepository userRepository,
             StaffRepository staffRepository,
@@ -38,6 +40,7 @@ public class UserService {
         this.jwtService = jwtService;
     }
 
+    // Register every public account as a customer
     public UserResponse createUser(UserRegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -50,7 +53,7 @@ public class UserService {
         user.setEmail(request.getEmail());
         user.setRole("CUSTOMER");
 
-        // hash password
+        // Hash the password before saving the account
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         User savedUser = userRepository.save(user);
@@ -58,6 +61,7 @@ public class UserService {
         return toResponse(savedUser);
     }
 
+    // Validate credentials and return a JWT token
     public UserLoginResponse login(UserLoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -77,6 +81,7 @@ public class UserService {
         return new UserLoginResponse(token, userResponse);
     }
 
+    // Load every registered user account
     public List<UserResponse> getAllUsers() {
 
         return userRepository.findAll()
@@ -85,6 +90,7 @@ public class UserService {
                 .toList();
     }
 
+    // Load one user account by email
     public UserResponse getUserByEmail(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -93,6 +99,7 @@ public class UserService {
         return toResponse(user);
     }
 
+    // Add branch details for staff and drivers
     private UserResponse toResponse(User user) {
         Branch branch = getBranch(user);
 
@@ -106,6 +113,7 @@ public class UserService {
         );
     }
 
+    // Find the branch linked to staff or driver accounts
     private Branch getBranch(User user) {
         if (user.getRole() != null && user.getRole().equalsIgnoreCase("STAFF")) {
             return staffRepository.findById(user.getId())

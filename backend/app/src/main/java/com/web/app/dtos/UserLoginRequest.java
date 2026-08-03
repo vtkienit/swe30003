@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Receive and validate login credentials
 @Getter
 @Setter
 @NoArgsConstructor

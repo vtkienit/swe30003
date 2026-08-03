@@ -16,7 +16,7 @@ import {
   getMyInvoices,
   payInvoice,
   type Invoice,
-} from "../config/api";
+} from "../api/invoiceApi";
 import Popup from "../components/Popup";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
@@ -24,6 +24,7 @@ import MainLayout from "../layouts/MainLayout";
 type InvoiceFilter = "ALL" | "PENDING" | "PAID";
 type PaymentMethod = "CASH" | "CARD";
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -35,6 +36,7 @@ function currentRole() {
   }
 }
 
+// Display customer invoices and payment controls
 export default function Invoices() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -50,6 +52,7 @@ export default function Invoices() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Load invoices owned by the current customer
   useEffect(() => {
     if (!token || !isCustomer) return;
 
@@ -85,6 +88,7 @@ export default function Invoices() {
     return () => controller.abort();
   }, [isCustomer, requestKey, t, token]);
 
+  // Show invoices that match the selected status
   const visibleInvoices = useMemo(
     () =>
       filter === "ALL"
@@ -97,6 +101,7 @@ export default function Invoices() {
   ).length;
   const paidCount = invoices.length - pendingCount;
 
+  // Redirect users without customer access
   if (!token) {
     return (
       <Navigate
@@ -131,6 +136,7 @@ export default function Invoices() {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -139,6 +145,7 @@ export default function Invoices() {
         }).format(new Date(value))
       : "—";
 
+  // Reload invoices from the backend
   const reload = () => {
     setLoading(true);
     setError("");
@@ -147,6 +154,7 @@ export default function Invoices() {
     setRequestKey((value) => value + 1);
   };
 
+  // Submit the selected simulated payment method
   const submitPayment = async () => {
     if (!invoiceToPay) return;
     const invoice = invoiceToPay;
@@ -445,6 +453,7 @@ export default function Invoices() {
   );
 }
 
+// Display one invoice count in the page summary
 function Summary({ value, label }: { value: number; label: string }) {
   return (
     <div className="min-w-28 rounded-2xl border border-white/15 bg-white/10 p-4">
@@ -454,15 +463,14 @@ function Summary({ value, label }: { value: number; label: string }) {
   );
 }
 
-function Detail({
-  icon,
-  label,
-  value,
-}: {
+type DetailProps = {
   icon: ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled invoice value
+function Detail({ icon, label, value }: DetailProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs font-medium text-text-secondary">
@@ -474,13 +482,13 @@ function Detail({
   );
 }
 
-function Message({
-  type,
-  children,
-}: {
+type MessageProps = {
   type: "error" | "success";
   children: ReactNode;
-}) {
+};
+
+// Display an error or success message
+function Message({ type, children }: MessageProps) {
   return (
     <div
       className={`mb-6 flex gap-3 rounded-xl border p-4 text-sm font-medium ${

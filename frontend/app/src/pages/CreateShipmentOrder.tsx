@@ -13,10 +13,12 @@ import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import {
   createShipmentOrder,
+  type ShipmentOrder,
+} from "../api/shipmentOrderApi";
+import {
   getShipmentOfferings,
   type ShipmentOffering,
-  type ShipmentOrder,
-} from "../config/api";
+} from "../api/shipmentOfferingApi";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
@@ -31,12 +33,14 @@ type FormState = {
 const inputClass =
   "mt-2 w-full rounded-xl border border-border bg-bg px-4 py-3 text-text outline-none transition placeholder:text-text-tertiary focus:border-primary focus:ring-4 focus:ring-blue-500/10";
 
+// Find the earliest pickup time allowed by the form
 function minimumPickupTime() {
   const date = new Date(Date.now() + 60_000);
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 16);
 }
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -48,6 +52,7 @@ function currentRole() {
   }
 }
 
+// Display and submit the customer order form
 export default function CreateShipmentOrder() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -67,6 +72,7 @@ export default function CreateShipmentOrder() {
   const [error, setError] = useState("");
   const [createdOrder, setCreatedOrder] = useState<ShipmentOrder | null>(null);
 
+  // Load offerings and select the one from the URL
   useEffect(() => {
     if (!token || !isCustomer) {
       return;
@@ -99,6 +105,7 @@ export default function CreateShipmentOrder() {
     return () => controller.abort();
   }, [isCustomer, searchParams, t, token]);
 
+  // Redirect users without customer access
   if (!token) {
     return (
       <Navigate
@@ -136,9 +143,8 @@ export default function CreateShipmentOrder() {
     maximumFractionDigits: 2,
   });
 
-  const updateForm = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ) => {
+  // Update the field changed by the customer
+  const updateForm = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm((current) => ({
       ...current,
       [event.target.name]: event.target.value,
@@ -146,6 +152,7 @@ export default function CreateShipmentOrder() {
     setError("");
   };
 
+  // Send the completed order form to the backend
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitting(true);

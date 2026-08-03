@@ -2,6 +2,7 @@ import { Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";
 
+// Read the current role for role-based footer links
 function readRole() {
   try {
     return (
@@ -14,9 +15,12 @@ function readRole() {
   }
 }
 
+// Display the shared footer and useful page links
 export default function Footer() {
   const { t } = useLanguage();
   const role = readRole();
+
+  // Point each role to its main working page
   const ordersLink =
     role === "STAFF"
       ? "/staff/orders"

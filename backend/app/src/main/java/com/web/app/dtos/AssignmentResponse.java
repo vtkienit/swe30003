@@ -2,9 +2,9 @@ package com.web.app.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.time.LocalDateTime;
 
+// Return assignment, driver and vehicle details to staff
 @Getter
 @AllArgsConstructor
 public class AssignmentResponse {

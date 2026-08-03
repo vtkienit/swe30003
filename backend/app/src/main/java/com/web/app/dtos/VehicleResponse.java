@@ -3,6 +3,7 @@ package com.web.app.dtos;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+// Return vehicle capacity and availability details
 @Getter
 @AllArgsConstructor
 public class VehicleResponse {

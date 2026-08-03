@@ -11,46 +11,39 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
 
+// Handle invoice and payment requests
 @RestController
 @RequestMapping("/api/invoices")
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
 
+    // Inject invoice business operations
     public InvoiceController(InvoiceService invoiceService) {
         this.invoiceService = invoiceService;
     }
 
+    // Load invoices owned by the current customer
     @GetMapping("/my")
     public List<InvoiceResponse> getMyInvoices(Authentication authentication) {
         return invoiceService.getMyInvoices(currentUserId(authentication));
     }
 
+    // Load one visible invoice by id
     @GetMapping("/{invoiceId}")
-    public InvoiceResponse getInvoiceById(
-            @PathVariable Long invoiceId,
-            Authentication authentication
-    ) {
-        return invoiceService.getInvoiceById(
-                invoiceId,
-                currentUserId(authentication)
-        );
+    public InvoiceResponse getInvoiceById(@PathVariable Long invoiceId, Authentication authentication) {
+        return invoiceService.getInvoiceById(invoiceId, currentUserId(authentication));
     }
 
+    // Load the invoice created for an order
     @GetMapping("/order/{orderId}")
-    public InvoiceResponse getInvoiceByOrderId(
-            @PathVariable Long orderId,
-            Authentication authentication
-    ) {
-        return invoiceService.getInvoiceByOrderId(
-                orderId,
-                currentUserId(authentication)
-        );
+    public InvoiceResponse getInvoiceByOrderId(@PathVariable Long orderId, Authentication authentication) {
+        return invoiceService.getInvoiceByOrderId(orderId, currentUserId(authentication));
     }
 
+    // Store a simulated payment attempt
     @PostMapping("/{invoiceId}/payment")
     @ResponseStatus(HttpStatus.CREATED)
     public InvoiceResponse processPayment(
@@ -67,6 +60,7 @@ public class InvoiceController {
         );
     }
 
+    // Read the user id stored by JWT authentication
     private Long currentUserId(Authentication authentication) {
         return (Long) authentication.getPrincipal();
     }

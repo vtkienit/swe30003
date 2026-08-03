@@ -12,53 +12,40 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.util.List;
 
+// Handle assignment requests from staff
 @RestController
 @RequestMapping("/api/assignments")
 public class AssignmentController {
 
     private final AssignmentService assignmentService;
 
+    // Inject assignment business operations
     public AssignmentController(AssignmentService assignmentService) {
         this.assignmentService = assignmentService;
     }
 
+    // Create a resource proposal for one shipment
     @PostMapping("/shipments/{shipmentId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public AssignmentResponse createAssignment(
-            @PathVariable Long shipmentId,
-            Authentication authentication
-    ) {
-        return assignmentService.createAssignment(
-                shipmentId,
-                currentUserId(authentication)
-        );
+    public AssignmentResponse createAssignment(@PathVariable Long shipmentId, Authentication authentication) {
+        return assignmentService.createAssignment(shipmentId, currentUserId(authentication));
     }
 
+    // Load assignments visible to the current staff member
     @GetMapping
-    public List<AssignmentResponse> getAssignments(
-            @RequestParam(required = false) String status,
-            Authentication authentication
-    ) {
-        return assignmentService.getAssignments(
-                status,
-                currentUserId(authentication)
-        );
+    public List<AssignmentResponse> getAssignments(@RequestParam(required = false) String status, Authentication authentication) {
+        return assignmentService.getAssignments(status, currentUserId(authentication));
     }
 
+    // Load one assignment by id
     @GetMapping("/{assignmentId}")
-    public AssignmentResponse getAssignmentById(
-            @PathVariable Long assignmentId,
-            Authentication authentication
-    ) {
-        return assignmentService.getAssignmentById(
-                assignmentId,
-                currentUserId(authentication)
-        );
+    public AssignmentResponse getAssignmentById(@PathVariable Long assignmentId, Authentication authentication) {
+        return assignmentService.getAssignmentById(assignmentId, currentUserId(authentication));
     }
 
+    // Replace the proposed driver or vehicle
     @PatchMapping("/{assignmentId}/resources")
     public AssignmentResponse updateResources(
             @PathVariable Long assignmentId,
@@ -74,19 +61,13 @@ public class AssignmentController {
         );
     }
 
+    // Approve or cancel one assignment
     @PatchMapping("/{assignmentId}/status")
-    public AssignmentResponse updateStatus(
-            @PathVariable Long assignmentId,
-            @RequestParam String status,
-            Authentication authentication
-    ) {
-        return assignmentService.updateStatus(
-                assignmentId,
-                status,
-                currentUserId(authentication)
-        );
+    public AssignmentResponse updateStatus(@PathVariable Long assignmentId, @RequestParam String status, Authentication authentication) {
+        return assignmentService.updateStatus(assignmentId, status, currentUserId(authentication));
     }
 
+    // Read the user id stored by JWT authentication
     private Long currentUserId(Authentication authentication) {
         return (Long) authentication.getPrincipal();
     }

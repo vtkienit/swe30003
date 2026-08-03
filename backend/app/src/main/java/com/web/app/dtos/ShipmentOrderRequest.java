@@ -8,9 +8,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 
+// Receive and validate shipment order form data
 @Getter
 @Setter
 @NoArgsConstructor

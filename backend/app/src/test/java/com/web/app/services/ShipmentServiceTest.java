@@ -36,6 +36,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+// Verify shipment visibility and tracking business rules
 class ShipmentServiceTest {
 
     @Mock
@@ -59,6 +60,7 @@ class ShipmentServiceTest {
     @InjectMocks
     private ShipmentService shipmentService;
 
+    // Start a new shipment in pending assignment status
     @Test
     void createShipmentStartsWaitingForAssignment() {
         ShipmentOrder order = createOrder("CONFIRMED");
@@ -80,6 +82,7 @@ class ShipmentServiceTest {
         assertNotNull(shipment.getLastUpdatedAt());
     }
 
+    // Prevent duplicate shipments for the same order
     @Test
     void createShipmentRejectsDuplicateForTheSameOrder() {
         ShipmentOrder order = createOrder("CONFIRMED");
@@ -95,6 +98,7 @@ class ShipmentServiceTest {
         assertEquals("Shipment already exists for this order", exception.getMessage());
     }
 
+    // Return only active shipments assigned to a driver
     @Test
     void driverGetsOnlyTheirActiveShipments() {
         Assignment assignment = createAssignment("ASSIGNED");
@@ -122,6 +126,7 @@ class ShipmentServiceTest {
         assertEquals(driver.getUserId(), shipments.getFirst().getDriverId());
     }
 
+    // Return completed shipments assigned to a driver
     @Test
     void driverGetsTheirCompletedShipments() {
         Assignment assignment = createAssignment("DELIVERED");
@@ -150,6 +155,7 @@ class ShipmentServiceTest {
         assertEquals(assignment.getShipment().getId(), shipments.getFirst().getId());
     }
 
+    // Return only active shipments owned by a customer
     @Test
     void customerGetsOnlyTheirActiveShipments() {
         Assignment assignment = createAssignment("IN_TRANSIT");
@@ -182,6 +188,7 @@ class ShipmentServiceTest {
         assertEquals("IN_TRANSIT", shipments.getFirst().getStatus());
     }
 
+    // Return delivered shipments owned by a customer
     @Test
     void customerGetsTheirDeliveredShipments() {
         Assignment assignment = createAssignment("DELIVERED");
@@ -209,6 +216,7 @@ class ShipmentServiceTest {
         assertEquals("DELIVERED", shipments.getFirst().getStatus());
     }
 
+    // Move a shipment to its next tracking status
     @Test
     void driverUpdatesShipmentToNextStatus() {
         Assignment assignment = createAssignment("ASSIGNED");
@@ -230,6 +238,7 @@ class ShipmentServiceTest {
         assertNotNull(response.getLastUpdatedAt());
     }
 
+    // Prevent drivers from skipping tracking stages
     @Test
     void driverCannotSkipTrackingStatus() {
         Assignment assignment = createAssignment("ASSIGNED");
@@ -254,6 +263,7 @@ class ShipmentServiceTest {
         );
     }
 
+    // Allow location updates while a shipment is in transit
     @Test
     void driverCanUpdateLocationWhileShipmentIsInTransit() {
         Assignment assignment = createAssignment("IN_TRANSIT");
@@ -277,6 +287,7 @@ class ShipmentServiceTest {
         assertEquals("ASSIGNED", assignment.getVehicle().getStatus());
     }
 
+    // Complete assignments and release delivered resources
     @Test
     void deliveredShipmentCompletesAssignmentAndReleasesResources() {
         Assignment assignment = createAssignment("IN_TRANSIT");
@@ -303,6 +314,7 @@ class ShipmentServiceTest {
         verify(vehicleRepository).save(vehicle);
     }
 
+    // Allow a customer to load their shipment by order id
     @Test
     void customerGetsShipmentByOrderId() {
         Assignment assignment = createAssignment("ASSIGNED");
@@ -327,6 +339,7 @@ class ShipmentServiceTest {
         assertEquals(customer.getId(), response.getCustomerId());
     }
 
+    // Prevent access to another customer's shipment
     @Test
     void customerCannotGetAnotherCustomersShipmentByOrderId() {
         Assignment assignment = createAssignment("ASSIGNED");
@@ -352,6 +365,7 @@ class ShipmentServiceTest {
         assertEquals("You cannot view this shipment", exception.getMessage());
     }
 
+    // Mock repository lookups for an approved assignment
     private void mockApprovedAssignment(Assignment assignment) {
         Driver driver = assignment.getDriver();
 
@@ -366,6 +380,7 @@ class ShipmentServiceTest {
         )).thenReturn(Optional.of(assignment));
     }
 
+    // Create an assignment with related test entities
     private Assignment createAssignment(String shipmentStatus) {
         Branch branch = new Branch();
         branch.setId(1L);
@@ -425,6 +440,7 @@ class ShipmentServiceTest {
         return assignment;
     }
 
+    // Create an order entity for a test scenario
     private ShipmentOrder createOrder(String status) {
         ShipmentOrder order = new ShipmentOrder();
         order.setId(10L);

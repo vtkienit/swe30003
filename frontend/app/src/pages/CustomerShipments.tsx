@@ -14,12 +14,13 @@ import {
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { getMyShipments, type Shipment } from "../config/api";
+import { getMyShipments, type Shipment } from "../api/shipmentApi";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
 type ShipmentFilter = "ACTIVE" | "COMPLETED";
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -31,6 +32,7 @@ function currentRole() {
   }
 }
 
+// Display shipments owned by the current customer
 export default function CustomerShipments() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -42,6 +44,7 @@ export default function CustomerShipments() {
   const [loading, setLoading] = useState(Boolean(token && isCustomer));
   const [error, setError] = useState("");
 
+  // Load active or completed customer shipments
   useEffect(() => {
     if (!token || !isCustomer) return;
 
@@ -67,6 +70,7 @@ export default function CustomerShipments() {
     return () => controller.abort();
   }, [filter, isCustomer, requestKey, t, token]);
 
+  // Redirect users without customer access
   if (!token) {
     return (
       <Navigate
@@ -96,7 +100,9 @@ export default function CustomerShipments() {
     );
   }
 
+  // Format shipment values for the selected language
   const locale = lang === "vi" ? "vi-VN" : "en-US";
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -120,12 +126,14 @@ export default function CustomerShipments() {
     "DELIVERED",
   ];
 
+  // Reload shipments from the backend
   const reload = () => {
     setLoading(true);
     setError("");
     setRequestKey((value) => value + 1);
   };
 
+  // Change between active and completed shipments
   const changeFilter = (value: ShipmentFilter) => {
     if (value === filter) return;
     setFilter(value);
@@ -355,15 +363,14 @@ export default function CustomerShipments() {
   );
 }
 
-function Detail({
-  icon,
-  label,
-  value,
-}: {
+type DetailProps = {
   icon: ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled shipment value
+function Detail({ icon, label, value }: DetailProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs font-medium text-text-tertiary">

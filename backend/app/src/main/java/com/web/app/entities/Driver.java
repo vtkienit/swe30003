@@ -11,9 +11,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDate;
 
+// Store driver licence and availability details
 @Entity
 @Table(name = "drivers")
 @Getter

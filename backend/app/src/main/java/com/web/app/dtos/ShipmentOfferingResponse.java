@@ -3,6 +3,7 @@ package com.web.app.dtos;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+// Return one shipment offering to public pages
 @Getter
 @AllArgsConstructor
 public class ShipmentOfferingResponse {

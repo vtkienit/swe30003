@@ -20,6 +20,7 @@ type StoredUser = {
   branchName?: string | null;
 };
 
+// Read the signed-in user from local storage
 function readUser(): StoredUser | null {
   try {
     return JSON.parse(localStorage.getItem("user") || "null") as StoredUser | null;
@@ -28,6 +29,7 @@ function readUser(): StoredUser | null {
   }
 }
 
+// Display navigation and account controls
 export default function Header() {
   const { lang, setLang, t } = useLanguage();
   const { theme, setTheme } = useTheme();
@@ -38,6 +40,7 @@ export default function Header() {
   const showsBranch =
     ["STAFF", "DRIVER"].includes(role || "") && Boolean(user?.branchName);
 
+  // Build navigation links for the current role
   const navLinks =
     role === "STAFF"
       ? [
@@ -58,6 +61,7 @@ export default function Header() {
             : [["/#process", t("headerProcess")]]),
         ];
 
+  // Clear saved login data before returning home
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");

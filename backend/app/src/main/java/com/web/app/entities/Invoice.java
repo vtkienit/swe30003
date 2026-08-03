@@ -11,9 +11,9 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 
+// Store the charge created for one confirmed order
 @Entity
 @Table(name = "invoices")
 @Getter

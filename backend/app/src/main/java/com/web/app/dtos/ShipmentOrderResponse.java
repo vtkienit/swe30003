@@ -2,9 +2,9 @@ package com.web.app.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.time.LocalDateTime;
 
+// Return complete shipment order details to customers and staff
 @Getter
 @AllArgsConstructor
 public class ShipmentOrderResponse {

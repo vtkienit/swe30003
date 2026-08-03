@@ -38,6 +38,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+// Verify driver and vehicle assignment business rules
 class AssignmentServiceTest {
 
     @Mock
@@ -61,6 +62,7 @@ class AssignmentServiceTest {
     @InjectMocks
     private AssignmentService assignmentService;
 
+    // Reserve suitable resources when creating an assignment
     @Test
     void createAssignmentReservesSuitableResources() {
         Branch branch = createBranch(1L);
@@ -103,6 +105,7 @@ class AssignmentServiceTest {
         assertNull(response.getReviewedByStaffId());
     }
 
+    // Prevent staff from assigning shipments in another branch
     @Test
     void staffCannotCreateAssignmentForAnotherBranch() {
         Branch staffBranch = createBranch(1L);
@@ -125,6 +128,7 @@ class AssignmentServiceTest {
         );
     }
 
+    // Release the old driver when assignment resources change
     @Test
     void updateResourcesReleasesOldDriverAndReservesNewDriver() {
         Branch branch = createBranch(1L);
@@ -160,6 +164,7 @@ class AssignmentServiceTest {
         verify(driverRepository).save(newDriver);
     }
 
+    // Assign approved resources to the shipment
     @Test
     void approveAssignmentAssignsShipmentDriverAndVehicle() {
         Branch branch = createBranch(1L);
@@ -192,6 +197,7 @@ class AssignmentServiceTest {
         assertEquals("ASSIGNED", vehicle.getStatus());
     }
 
+    // Release reserved resources after cancellation
     @Test
     void cancelAssignmentReleasesResources() {
         Branch branch = createBranch(1L);
@@ -223,6 +229,7 @@ class AssignmentServiceTest {
         assertEquals("AVAILABLE", vehicle.getStatus());
     }
 
+    // Return available drivers from the staff branch
     @Test
     void staffGetsAvailableDriversFromTheirBranch() {
         Branch branch = createBranch(1L);
@@ -246,6 +253,7 @@ class AssignmentServiceTest {
         assertEquals("LICENSE-4", drivers.getFirst().getLicenseNumber());
     }
 
+    // Prevent staff from loading another branch's resources
     @Test
     void staffCannotGetResourcesFromAnotherBranch() {
         Branch branch = createBranch(1L);
@@ -264,6 +272,7 @@ class AssignmentServiceTest {
         );
     }
 
+    // Return vehicles that meet the required capacity
     @Test
     void staffGetsAvailableVehiclesWithEnoughCapacity() {
         Branch branch = createBranch(1L);
@@ -291,6 +300,7 @@ class AssignmentServiceTest {
         assertEquals("PLATE-5", vehicles.getFirst().getLicensePlate());
     }
 
+    // Reject non-positive minimum vehicle capacity
     @Test
     void availableVehiclesRequirePositiveMinimumCapacity() {
         Branch branch = createBranch(1L);
@@ -309,6 +319,7 @@ class AssignmentServiceTest {
         );
     }
 
+    // Mock the staff account and profile lookups
     private void mockStaff(Staff staff) {
         when(userRepository.findById(staff.getUserId()))
                 .thenReturn(Optional.of(staff.getUser()));
@@ -316,6 +327,7 @@ class AssignmentServiceTest {
                 .thenReturn(Optional.of(staff));
     }
 
+    // Create an assignment entity for a test scenario
     private Assignment createAssignment(
             Long id,
             Shipment shipment,
@@ -332,6 +344,7 @@ class AssignmentServiceTest {
         return assignment;
     }
 
+    // Create a shipment entity for a test scenario
     private Shipment createShipment(Long id, Branch branch, double weightKg) {
         ShipmentOffering offering = new ShipmentOffering();
         offering.setId(10L);
@@ -352,6 +365,7 @@ class AssignmentServiceTest {
         return shipment;
     }
 
+    // Create a driver entity for a test scenario
     private Driver createDriver(Long id, Branch branch, String status) {
         Driver driver = new Driver();
         driver.setUserId(id);
@@ -363,6 +377,7 @@ class AssignmentServiceTest {
         return driver;
     }
 
+    // Create a vehicle entity for a test scenario
     private Vehicle createVehicle(
             Long id,
             Branch branch,
@@ -379,6 +394,7 @@ class AssignmentServiceTest {
         return vehicle;
     }
 
+    // Create a staff profile for a test scenario
     private Staff createStaff(Long id, Branch branch) {
         Staff staff = new Staff();
         staff.setUserId(id);
@@ -387,6 +403,7 @@ class AssignmentServiceTest {
         return staff;
     }
 
+    // Create a user account for a test scenario
     private User createUser(Long id, String name, String role) {
         User user = new User();
         user.setId(id);
@@ -395,6 +412,7 @@ class AssignmentServiceTest {
         return user;
     }
 
+    // Create a branch entity for a test scenario
     private Branch createBranch(Long id) {
         Branch branch = new Branch();
         branch.setId(id);

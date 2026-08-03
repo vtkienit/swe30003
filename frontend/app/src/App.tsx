@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+// Load each page only when its route is opened
 const CreateShipmentOrder = lazy(() => import("./pages/CreateShipmentOrder"));
 const CustomerShipments = lazy(() => import("./pages/CustomerShipments"));
 const DriverShipments = lazy(() => import("./pages/DriverShipments"));
@@ -13,7 +14,9 @@ const ShipmentOfferings = lazy(() => import("./pages/ShipmentOfferings"));
 const StaffAssignments = lazy(() => import("./pages/StaffAssignments"));
 const StaffOrders = lazy(() => import("./pages/StaffOrders"));
 
+// Render the router and lazy-loaded pages
 function App() {
+  // Define all public and role-based pages
   return (
     <BrowserRouter>
       <Suspense
@@ -42,4 +45,4 @@ function App() {
   );
 }
 
-export default App
+export default App;

@@ -2,9 +2,9 @@ package com.web.app.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
 import java.time.LocalDateTime;
 
+// Return invoice and payment details to a customer
 @Getter
 @AllArgsConstructor
 public class InvoiceResponse {

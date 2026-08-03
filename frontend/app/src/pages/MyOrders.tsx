@@ -23,7 +23,7 @@ import {
   updateShipmentOrderStatus,
   type ShipmentOrder,
   type ShipmentOrderInput,
-} from "../config/api";
+} from "../api/shipmentOrderApi";
 import Popup from "../components/Popup";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
@@ -43,6 +43,7 @@ type PendingOrderAction = {
 const inputClass =
   "w-full rounded-xl border border-border bg-bg px-3 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-blue-500/10";
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -54,6 +55,7 @@ function currentRole() {
   }
 }
 
+// Display and manage orders owned by the customer
 export default function MyOrders() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -71,6 +73,7 @@ export default function MyOrders() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Load orders owned by the current customer
   useEffect(() => {
     if (!token || !isCustomer) return;
 
@@ -96,6 +99,7 @@ export default function MyOrders() {
     return () => controller.abort();
   }, [isCustomer, requestKey, t, token]);
 
+  // Redirect users without customer access
   if (!token) {
     return (
       <Navigate
@@ -126,6 +130,7 @@ export default function MyOrders() {
   }
 
   const locale = lang === "vi" ? "vi-VN" : "en-US";
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -133,6 +138,7 @@ export default function MyOrders() {
           timeStyle: "short",
         }).format(new Date(value))
       : "—";
+  // Format a number for the selected language
   const formatNumber = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   const statusLabels: Record<string, string> = {
@@ -155,6 +161,7 @@ export default function MyOrders() {
       ? orders
       : orders.filter((order) => order.status === filter);
 
+  // Reload customer orders from the backend
   const reload = () => {
     setLoading(true);
     setError("");
@@ -165,6 +172,7 @@ export default function MyOrders() {
     setRequestKey((value) => value + 1);
   };
 
+  // Copy the selected order into the edit form
   const startEditing = (order: ShipmentOrder) => {
     setEditingId(order.id);
     setEditForm({
@@ -177,10 +185,8 @@ export default function MyOrders() {
     setNotice("");
   };
 
-  const saveEdit = async (
-    event: React.FormEvent<HTMLFormElement>,
-    order: ShipmentOrder,
-  ) => {
+  // Save customer changes before the order is priced
+  const saveEdit = async (event: React.FormEvent<HTMLFormElement>, order: ShipmentOrder) => {
     event.preventDefault();
     if (!editForm) return;
 
@@ -215,6 +221,7 @@ export default function MyOrders() {
     }
   };
 
+  // Confirm or cancel the selected order
   const changeStatus = async () => {
     if (!pendingAction) return;
     const { order, status } = pendingAction;
@@ -639,15 +646,14 @@ export default function MyOrders() {
   );
 }
 
-function OrderInfo({
-  icon,
-  label,
-  value,
-}: {
+type OrderInfoProps = {
   icon: React.ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled order value
+function OrderInfo({ icon, label, value }: OrderInfoProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs font-medium text-text-tertiary">

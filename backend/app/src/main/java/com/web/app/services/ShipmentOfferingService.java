@@ -6,19 +6,20 @@ import com.web.app.exceptions.BaseException;
 import com.web.app.repositories.ShipmentOfferingRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
+// Provide shipment offerings to the public pages
 @Service
 public class ShipmentOfferingService {
 
     private final ShipmentOfferingRepository shipmentOfferingRepository;
 
+    // Inject shipment offering data access
     public ShipmentOfferingService(ShipmentOfferingRepository shipmentOfferingRepository) {
         this.shipmentOfferingRepository = shipmentOfferingRepository;
     }
 
+    // Load every available shipment offering
     public List<ShipmentOfferingResponse> getAllOfferings() {
         return shipmentOfferingRepository.findAll()
                 .stream()
@@ -26,6 +27,7 @@ public class ShipmentOfferingService {
                 .toList();
     }
 
+    // Load one public offering by id
     public ShipmentOfferingResponse getOfferingById(Long offeringId) {
         ShipmentOffering offering = shipmentOfferingRepository.findById(offeringId)
                 .orElseThrow(() -> new BaseException(
@@ -36,6 +38,7 @@ public class ShipmentOfferingService {
         return toResponse(offering);
     }
 
+    // Convert an offering entity to API data
     private ShipmentOfferingResponse toResponse(ShipmentOffering offering) {
         return new ShipmentOfferingResponse(
                 offering.getId(),

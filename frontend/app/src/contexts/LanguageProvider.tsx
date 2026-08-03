@@ -6,17 +6,21 @@ import {
   type TranslationKey,
 } from "./LanguageContext";
 
+// Store the selected language and translation helper
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
+  // Restore the last language selected by the user
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem("lang");
     return (saved === "vi" || saved === "en") ? saved : "vi";
   });
 
+  // Save language changes for the next visit
   useEffect(() => {
     document.documentElement.setAttribute("lang", lang);
     localStorage.setItem("lang", lang);
   }, [lang]);
 
+  // Return translated text for one interface key
   const t = (key: TranslationKey) => {
     if (key in translations[lang]) {
       return translations[lang][key];

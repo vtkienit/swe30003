@@ -11,11 +11,13 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import com.web.app.dtos.ErrorResponse;
 
+// Convert backend exceptions into simple API error messages
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    // Return the status stored in an expected business error
     @ExceptionHandler(BaseException.class)
     public ResponseEntity<ErrorResponse> handleBaseException(BaseException ex) {
 
@@ -26,6 +28,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
+    // Return the first field validation message
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
 
@@ -41,6 +44,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
+    // Return a readable message for invalid request values
     @ExceptionHandler({
             MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class,
@@ -55,6 +59,7 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
+    // Hide internal details from unexpected errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex) {
 

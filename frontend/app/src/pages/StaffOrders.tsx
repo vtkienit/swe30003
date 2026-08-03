@@ -23,19 +23,21 @@ import {
   priceShipmentOrder,
   updateShipmentOrderStatus,
   type ShipmentOrder,
-} from "../config/api";
+} from "../api/shipmentOrderApi";
 import Popup from "../components/Popup";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
 type PricingForm = {
   distanceKm: string;
+  estimatedAmount: string;
   expectedDeliveryAt: string;
 };
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-border bg-bg px-3 py-2.5 text-sm text-text outline-none focus:border-primary focus:ring-2 focus:ring-blue-500/10";
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -47,12 +49,24 @@ function currentRole() {
   }
 }
 
+// Find the earliest delivery time allowed by the form
 function minimumDeliveryTime(pickupAt: string) {
   const date = new Date(new Date(pickupAt).getTime() + 60_000);
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 16);
 }
 
+// Calculate the default price from distance and price per kilometre
+function suggestedAmount(distanceKm: string, pricePerKm: number) {
+  if (!distanceKm.trim()) return "";
+
+  const distance = Number(distanceKm);
+  if (!Number.isFinite(distance)) return "";
+
+  return String(Math.round((distance * pricePerKm + Number.EPSILON) * 100) / 100);
+}
+
+// Display and manage orders from the staff branch
 export default function StaffOrders() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -64,6 +78,7 @@ export default function StaffOrders() {
   const [pricingId, setPricingId] = useState<number | null>(null);
   const [pricing, setPricing] = useState<PricingForm>({
     distanceKm: "",
+    estimatedAmount: "",
     expectedDeliveryAt: "",
   });
   const [workingId, setWorkingId] = useState<number | null>(null);
@@ -74,6 +89,7 @@ export default function StaffOrders() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Load orders from the current staff branch
   useEffect(() => {
     if (!token || !isStaff) return;
 
@@ -99,6 +115,7 @@ export default function StaffOrders() {
     return () => controller.abort();
   }, [filter, isStaff, requestKey, t, token]);
 
+  // Redirect users without staff access
   if (!token) {
     return (
       <Navigate
@@ -129,6 +146,7 @@ export default function StaffOrders() {
   }
 
   const locale = lang === "vi" ? "vi-VN" : "en-US";
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -136,6 +154,7 @@ export default function StaffOrders() {
           timeStyle: "short",
         }).format(new Date(value))
       : "—";
+  // Format a number for the selected language
   const formatNumber = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
   const statusLabels: Record<string, string> = {
@@ -152,6 +171,7 @@ export default function StaffOrders() {
     ["ALL", t("myOrdersAll")],
   ];
 
+  // Reload branch orders from the backend
   const reload = () => {
     setLoading(true);
     setError("");
@@ -160,6 +180,7 @@ export default function StaffOrders() {
     setRequestKey((value) => value + 1);
   };
 
+  // Change the visible order status
   const changeFilter = (status: string) => {
     if (status === filter) return;
 
@@ -170,10 +191,8 @@ export default function StaffOrders() {
     setPricingId(null);
   };
 
-  const sendPricing = async (
-    event: React.FormEvent<HTMLFormElement>,
-    order: ShipmentOrder,
-  ) => {
+  // Send the editable suggested price to the customer
+  const sendPricing = async (event: React.FormEvent<HTMLFormElement>, order: ShipmentOrder) => {
     event.preventDefault();
     setWorkingId(order.id);
     setError("");
@@ -187,6 +206,7 @@ export default function StaffOrders() {
       const updated = await priceShipmentOrder(
         order.id,
         Number(pricing.distanceKm),
+        Number(pricing.estimatedAmount),
         expectedDeliveryAt,
         token,
       );
@@ -196,7 +216,11 @@ export default function StaffOrders() {
           : current.map((item) => (item.id === updated.id ? updated : item)),
       );
       setPricingId(null);
-      setPricing({ distanceKm: "", expectedDeliveryAt: "" });
+      setPricing({
+        distanceKm: "",
+        estimatedAmount: "",
+        expectedDeliveryAt: "",
+      });
       setNotice(t("staffPriceSent"));
     } catch (requestError) {
       setError(
@@ -209,6 +233,7 @@ export default function StaffOrders() {
     }
   };
 
+  // Reject an order with a staff reason
   const rejectOrder = async () => {
     if (!rejectingOrder || !rejectionReason.trim()) return;
 
@@ -444,25 +469,51 @@ export default function StaffOrders() {
                     {pricingId === order.id && (
                       <form
                         onSubmit={(event) => sendPricing(event, order)}
-                        className="mt-6 grid gap-4 rounded-2xl bg-bg-subtle p-5 sm:grid-cols-2"
+                        className="mt-6 grid gap-4 rounded-2xl bg-bg-subtle p-5 sm:grid-cols-2 lg:grid-cols-3"
                       >
                         <label className="text-sm font-semibold text-text">
                           {t("staffDistance")} (km)
                           <input
                             type="number"
                             value={pricing.distanceKm}
-                            onChange={(event) =>
+                            onChange={(event) => {
+                              const distanceKm = event.target.value;
                               setPricing({
                                 ...pricing,
-                                distanceKm: event.target.value,
-                              })
-                            }
+                                distanceKm,
+                                estimatedAmount: suggestedAmount(
+                                  distanceKm,
+                                  order.offeringPricePerKm,
+                                ),
+                              });
+                            }}
                             placeholder={t("staffDistancePlaceholder")}
                             min="0.01"
                             step="0.01"
                             required
                             className={inputClass}
                           />
+                        </label>
+                        <label className="text-sm font-semibold text-text">
+                          {t("staffSuggestedPrice")} ($)
+                          <input
+                            type="number"
+                            value={pricing.estimatedAmount}
+                            onChange={(event) =>
+                              setPricing({
+                                ...pricing,
+                                estimatedAmount: event.target.value,
+                              })
+                            }
+                            placeholder={t("staffSuggestedPricePlaceholder")}
+                            min="0.01"
+                            step="0.01"
+                            required
+                            className={inputClass}
+                          />
+                          <span className="mt-2 block text-xs font-normal leading-5 text-text-tertiary">
+                            {t("staffSuggestedPriceHint")}
+                          </span>
                         </label>
                         <label className="text-sm font-semibold text-text">
                           {t("staffExpectedDelivery")}
@@ -480,7 +531,7 @@ export default function StaffOrders() {
                             className={inputClass}
                           />
                         </label>
-                        <div className="flex gap-3 sm:col-span-2">
+                        <div className="flex gap-3 sm:col-span-2 lg:col-span-3">
                           <button
                             type="submit"
                             disabled={isWorking}
@@ -523,6 +574,7 @@ export default function StaffOrders() {
                             setPricingId(order.id);
                             setPricing({
                               distanceKm: "",
+                              estimatedAmount: "",
                               expectedDeliveryAt: "",
                             });
                           }}
@@ -608,15 +660,14 @@ export default function StaffOrders() {
   );
 }
 
-function OrderDetail({
-  icon,
-  label,
-  value,
-}: {
+type OrderDetailProps = {
   icon: React.ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled order value
+function OrderDetail({ icon, label, value }: OrderDetailProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs font-medium text-text-tertiary">

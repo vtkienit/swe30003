@@ -14,10 +14,10 @@ import com.web.app.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Manage invoices and simulated payments
 @Service
 public class InvoiceService {
 
@@ -34,6 +34,7 @@ public class InvoiceService {
     private final UserRepository userRepository;
     private final StaffRepository staffRepository;
 
+    // Inject repositories used by invoice operations
     public InvoiceService(
             InvoiceRepository invoiceRepository,
             PaymentRepository paymentRepository,
@@ -46,6 +47,7 @@ public class InvoiceService {
         this.staffRepository = staffRepository;
     }
 
+    // Create one invoice for a confirmed order
     @Transactional
     public Invoice createInvoice(ShipmentOrder order) {
         if (!CONFIRMED.equals(order.getStatus())) {
@@ -78,6 +80,7 @@ public class InvoiceService {
         return invoiceRepository.save(invoice);
     }
 
+    // Load invoices owned by the current customer
     public List<InvoiceResponse> getMyInvoices(Long currentUserId) {
         User customer = getUser(currentUserId);
         requireCustomer(customer);
@@ -89,6 +92,7 @@ public class InvoiceService {
                 .toList();
     }
 
+    // Load one invoice visible to the current user
     public InvoiceResponse getInvoiceById(Long invoiceId, Long currentUserId) {
         User currentUser = getUser(currentUserId);
         Invoice invoice = getInvoice(invoiceId);
@@ -97,6 +101,7 @@ public class InvoiceService {
         return toResponse(invoice);
     }
 
+    // Load the invoice created for one order
     public InvoiceResponse getInvoiceByOrderId(Long orderId, Long currentUserId) {
         User currentUser = getUser(currentUserId);
         Invoice invoice = invoiceRepository.findByOrder_Id(orderId)
@@ -109,6 +114,7 @@ public class InvoiceService {
         return toResponse(invoice);
     }
 
+    // Store the payment result and update invoice status
     @Transactional
     public InvoiceResponse processPayment(
             Long invoiceId,
@@ -148,6 +154,7 @@ public class InvoiceService {
         return toResponse(invoice, payment);
     }
 
+    // Load one invoice or return a not-found error
     private Invoice getInvoice(Long invoiceId) {
         return invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new BaseException(
@@ -156,11 +163,13 @@ public class InvoiceService {
                 ));
     }
 
+    // Load one user or return a not-found error
     private User getUser(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BaseException("User not found", HttpStatus.NOT_FOUND));
     }
 
+    // Ensure the current user can view the invoice
     private void requireAccess(Invoice invoice, User user) {
         if (invoice.getOrder().getCustomer().getId().equals(user.getId())) {
             return;
@@ -184,12 +193,14 @@ public class InvoiceService {
         }
     }
 
+    // Ensure the customer owns the invoice
     private void requireOwner(Invoice invoice, Long userId) {
         if (!invoice.getOrder().getCustomer().getId().equals(userId)) {
             throw new BaseException("You cannot pay this invoice", HttpStatus.FORBIDDEN);
         }
     }
 
+    // Ensure the current account has the customer role
     private void requireCustomer(User user) {
         String role = user.getRole();
 
@@ -199,6 +210,7 @@ public class InvoiceService {
         }
     }
 
+    // Validate and normalize the selected payment method
     private String normalizePaymentMethod(String paymentMethod) {
         if (paymentMethod == null || paymentMethod.isBlank()) {
             throw new BaseException("Payment method is required", HttpStatus.BAD_REQUEST);
@@ -216,11 +228,13 @@ public class InvoiceService {
         return normalizedMethod;
     }
 
+    // Convert an invoice and its saved payment to API data
     private InvoiceResponse toResponse(Invoice invoice) {
         Payment payment = paymentRepository.findByInvoice_Id(invoice.getId()).orElse(null);
         return toResponse(invoice, payment);
     }
 
+    // Convert invoice and payment entities to API data
     private InvoiceResponse toResponse(Invoice invoice, Payment payment) {
         return new InvoiceResponse(
                 invoice.getId(),

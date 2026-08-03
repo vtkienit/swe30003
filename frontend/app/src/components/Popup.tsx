@@ -38,6 +38,7 @@ const icons: Record<PopupType, typeof Info> = {
   confirm: HelpCircle,
 };
 
+// Display information, confirmation or error messages
 export default function Popup({
   open,
   title,
@@ -51,9 +52,11 @@ export default function Popup({
   onConfirm,
   onClose,
 }: PopupProps) {
+  // Close the popup when Escape is pressed
   useEffect(() => {
     if (!open) return;
 
+    // Handle the Escape keyboard shortcut
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !loading) onClose();
     };

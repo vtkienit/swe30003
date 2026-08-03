@@ -21,14 +21,13 @@ import {
   getAssignments,
   getAvailableDrivers,
   getAvailableVehicles,
-  getStaffShipments,
   updateAssignmentResources,
   updateAssignmentStatus,
   type Assignment,
   type Driver,
-  type Shipment,
   type Vehicle,
-} from "../config/api";
+} from "../api/assignmentApi";
+import { getStaffShipments, type Shipment } from "../api/shipmentApi";
 import Popup from "../components/Popup";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
@@ -45,6 +44,7 @@ type PendingAssignmentAction = {
   status: "APPROVED" | "CANCELLED";
 };
 
+// Read the role saved after login
 function currentRole() {
   try {
     const user = JSON.parse(localStorage.getItem("user") || "null") as {
@@ -56,6 +56,7 @@ function currentRole() {
   }
 }
 
+// Display and manage staff assignment workflow
 export default function StaffAssignments() {
   const { lang, t } = useLanguage();
   const location = useLocation();
@@ -78,6 +79,7 @@ export default function StaffAssignments() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Load shipments or assignments for the selected tab
   useEffect(() => {
     if (!token || !isStaff) return;
 
@@ -114,6 +116,7 @@ export default function StaffAssignments() {
     return () => controller.abort();
   }, [isStaff, requestKey, t, tab, token]);
 
+  // Redirect users without staff access
   if (!token) {
     return (
       <Navigate
@@ -144,6 +147,7 @@ export default function StaffAssignments() {
   }
 
   const locale = lang === "vi" ? "vi-VN" : "en-US";
+  // Format a backend date for the selected language
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -161,6 +165,7 @@ export default function StaffAssignments() {
   ];
   const dataCount = tab === "WAITING" ? shipments.length : assignments.length;
 
+  // Change the visible assignment workflow stage
   const changeTab = (nextTab: Tab) => {
     if (nextTab === tab) return;
 
@@ -171,6 +176,7 @@ export default function StaffAssignments() {
     setNotice("");
   };
 
+  // Reload assignments from the backend
   const reload = () => {
     setLoading(true);
     setEditingId(null);
@@ -179,6 +185,7 @@ export default function StaffAssignments() {
     setRequestKey((value) => value + 1);
   };
 
+  // Ask the backend to reserve suitable resources
   const proposeAssignment = async (shipmentId: number) => {
     setWorkingId(shipmentId);
     setError("");
@@ -198,6 +205,7 @@ export default function StaffAssignments() {
     }
   };
 
+  // Load alternative drivers and vehicles for editing
   const openResourceForm = async (assignment: Assignment) => {
     setEditingId(assignment.id);
     setDriverId(String(assignment.driverId));
@@ -228,10 +236,8 @@ export default function StaffAssignments() {
     }
   };
 
-  const saveResources = async (
-    event: React.FormEvent<HTMLFormElement>,
-    assignment: Assignment,
-  ) => {
+  // Save the replacement driver and vehicle
+  const saveResources = async (event: React.FormEvent<HTMLFormElement>, assignment: Assignment) => {
     event.preventDefault();
     setWorkingId(assignment.id);
     setError("");
@@ -259,6 +265,7 @@ export default function StaffAssignments() {
     }
   };
 
+  // Approve or cancel the selected assignment
   const changeStatus = async () => {
     if (!pendingAction) return;
     const { assignment, status } = pendingAction;
@@ -706,15 +713,14 @@ export default function StaffAssignments() {
   );
 }
 
-function Detail({
-  icon,
-  label,
-  value,
-}: {
+type DetailProps = {
   icon: ReactNode;
   label: string;
   value: string;
-}) {
+};
+
+// Display one labelled assignment value
+function Detail({ icon, label, value }: DetailProps) {
   return (
     <div>
       <p className="flex items-center gap-2 text-xs text-text-tertiary">
@@ -726,17 +732,15 @@ function Detail({
   );
 }
 
-function ResourceCard({
-  icon,
-  title,
-  name,
-  details,
-}: {
+type ResourceCardProps = {
   icon: ReactNode;
   title: string;
   name: string;
   details: string;
-}) {
+};
+
+// Display one assigned driver or vehicle
+function ResourceCard({ icon, title, name, details }: ResourceCardProps) {
   return (
     <div className="flex gap-3 rounded-2xl bg-bg-subtle p-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-primary">
@@ -751,15 +755,14 @@ function ResourceCard({
   );
 }
 
-function Message({
-  type,
-  icon,
-  children,
-}: {
+type MessageProps = {
   type: "error" | "success";
   icon: ReactNode;
   children: ReactNode;
-}) {
+};
+
+// Display an error or success message
+function Message({ type, icon, children }: MessageProps) {
   return (
     <div
       className={`mt-6 flex gap-3 rounded-xl border p-4 text-sm font-medium ${

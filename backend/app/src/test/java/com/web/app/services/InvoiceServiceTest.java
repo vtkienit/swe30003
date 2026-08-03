@@ -32,6 +32,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+// Verify invoice creation, access and payment rules
 class InvoiceServiceTest {
 
     @Mock
@@ -49,6 +50,7 @@ class InvoiceServiceTest {
     @InjectMocks
     private InvoiceService invoiceService;
 
+    // Copy the confirmed order amount into a new invoice
     @Test
     void createInvoiceUsesConfirmedOrderAmount() {
         ShipmentOrder order = createOrder("CONFIRMED");
@@ -68,6 +70,7 @@ class InvoiceServiceTest {
         assertEquals("PENDING", invoice.getStatus());
     }
 
+    // Prevent duplicate invoices for the same order
     @Test
     void createInvoiceRejectsDuplicateOrder() {
         ShipmentOrder order = createOrder("CONFIRMED");
@@ -82,6 +85,7 @@ class InvoiceServiceTest {
         assertEquals("Invoice already exists for this order", exception.getMessage());
     }
 
+    // Return only invoices owned by the customer
     @Test
     void customerGetsOnlyTheirInvoices() {
         User customer = createUser(3L, "Customer", "CUSTOMER");
@@ -99,6 +103,7 @@ class InvoiceServiceTest {
         assertNull(invoices.getFirst().getPaymentId());
     }
 
+    // Mark an invoice as paid after successful payment
     @Test
     void successfulPaymentMarksInvoicePaid() {
         User customer = createUser(3L, "Customer", "CUSTOMER");
@@ -129,6 +134,7 @@ class InvoiceServiceTest {
         verify(invoiceRepository).save(invoice);
     }
 
+    // Keep an invoice pending after failed payment
     @Test
     void failedPaymentKeepsInvoicePending() {
         User customer = createUser(3L, "Customer", "CUSTOMER");
@@ -156,6 +162,7 @@ class InvoiceServiceTest {
         assertEquals("FAILED", response.getPaymentStatus());
     }
 
+    // Prevent payment of another customer's invoice
     @Test
     void customerCannotPayAnotherCustomersInvoice() {
         User owner = createUser(3L, "Owner", "CUSTOMER");
@@ -179,6 +186,7 @@ class InvoiceServiceTest {
         assertEquals("You cannot pay this invoice", exception.getMessage());
     }
 
+    // Allow staff to view invoices from their branch
     @Test
     void staffCanViewInvoiceFromTheirBranch() {
         User customer = createUser(3L, "Customer", "CUSTOMER");
@@ -200,6 +208,7 @@ class InvoiceServiceTest {
         assertEquals(3L, response.getCustomerId());
     }
 
+    // Create an invoice entity for a test scenario
     private Invoice createInvoice(User customer) {
         ShipmentOrder order = createOrder("CONFIRMED");
         order.setCustomer(customer);
@@ -213,6 +222,7 @@ class InvoiceServiceTest {
         return invoice;
     }
 
+    // Create a shipment order for a test scenario
     private ShipmentOrder createOrder(String status) {
         Branch branch = new Branch();
         branch.setId(2L);
@@ -238,6 +248,7 @@ class InvoiceServiceTest {
         return order;
     }
 
+    // Create a user account for a test scenario
     private User createUser(Long id, String name, String role) {
         User user = new User();
         user.setId(id);

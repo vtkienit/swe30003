@@ -11,26 +11,28 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import com.web.app.services.JwtService;
-
 import java.io.IOException;
 import java.util.List;
 
+// Read JWT data before protected requests reach controllers
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
+    // Inject JWT parsing operations
     public JwtAuthFilter(JwtService jwtService) {
         this.jwtService = jwtService;
     }
 
+    // Authenticate a request when it contains a valid token
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
 
+        // Authenticate requests that include a bearer token
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
 

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// Describe a transport service offered by one branch
 @Entity
 @Table(name = "shipment_offerings")
 @Getter

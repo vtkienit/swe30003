@@ -21,6 +21,7 @@ type AuthLayoutProps = {
   children: ReactNode;
 };
 
+// Share the same layout between login and register pages
 export default function AuthLayout({
   pageTitle,
   badge,

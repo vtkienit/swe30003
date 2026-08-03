@@ -14,10 +14,11 @@ import ShipmentOfferingCard from "../components/ShipmentOfferingCard";
 import {
   getShipmentOfferings,
   type ShipmentOffering,
-} from "../config/api";
+} from "../api/shipmentOfferingApi";
 import { useLanguage } from "../contexts/LanguageContext";
 import MainLayout from "../layouts/MainLayout";
 
+// Display and filter all public shipment offerings
 export default function ShipmentOfferings() {
   const { t } = useLanguage();
   const [offerings, setOfferings] = useState<ShipmentOffering[]>([]);
@@ -28,6 +29,7 @@ export default function ShipmentOfferings() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
+  // Load all available shipment offerings
   useEffect(() => {
     const controller = new AbortController();
 
@@ -48,6 +50,7 @@ export default function ShipmentOfferings() {
     return () => controller.abort();
   }, []);
 
+  // Build a unique branch list for the filter
   const branches = useMemo(
     () =>
       Array.from(
@@ -61,6 +64,7 @@ export default function ShipmentOfferings() {
     [offerings],
   );
 
+  // Apply all active filters to the offering list
   const filteredOfferings = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     const priceLimit = Number(maxPrice);
@@ -92,6 +96,7 @@ export default function ShipmentOfferings() {
 
   const hasFilters =
     Boolean(search || maxPrice || requiredWeight) || branchId !== "ALL";
+  // Reset every offering filter
   const clearFilters = () => {
     setSearch("");
     setBranchId("ALL");

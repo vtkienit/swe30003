@@ -14,8 +14,8 @@ import {
   UserRoundPlus,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../api/userApi";
 import AuthLayout from "../components/AuthLayout";
-import { API_URL } from "../config/api";
 import { useLanguage } from "../contexts/LanguageContext";
 
 type RegisterForm = {
@@ -27,17 +27,7 @@ type RegisterForm = {
 
 type RegisterErrors = Partial<RegisterForm>;
 
-type RegisterResponse = {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-};
-
-type ApiErrorResponse = {
-  message?: string;
-};
-
+// Display and submit the customer registration form
 export default function Register() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -54,6 +44,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // Update the changed registration field
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
@@ -62,6 +53,7 @@ export default function Register() {
     setApiError("");
   };
 
+  // Validate all fields before sending the form
   const validate = () => {
     const nextErrors: RegisterErrors = {};
 
@@ -93,6 +85,7 @@ export default function Register() {
     return Object.keys(nextErrors).length === 0;
   };
 
+  // Create a customer account and return to login
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -102,39 +95,25 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/users/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          password: form.password,
-        }),
+      const registeredUser = await registerUser({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
       });
-
-      const data = (await response.json().catch(() => ({}))) as
-        | RegisterResponse
-        | ApiErrorResponse;
-
-      if (!response.ok) {
-        const message = (data as ApiErrorResponse).message;
-        throw new Error(
-          message === "Email already exists"
-            ? t("registerEmailAlreadyExists")
-            : message || t("registerFailed"),
-        );
-      }
 
       navigate("/login", {
         replace: true,
         state: {
           registered: true,
-          email: (data as RegisterResponse).email,
+          email: registeredUser.email,
         },
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : "";
       setApiError(
-        error instanceof Error ? error.message : t("somethingWentWrong"),
+        message === "Email already exists"
+          ? t("registerEmailAlreadyExists")
+          : message || t("registerFailed"),
       );
     } finally {
       setIsSubmitting(false);
@@ -291,6 +270,7 @@ type AuthInputProps = {
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
+// Display a standard registration input
 function AuthInput({
   id,
   name,
@@ -345,6 +325,7 @@ type PasswordInputProps = Omit<AuthInputProps, "type" | "icon"> & {
   onToggle: () => void;
 };
 
+// Display a password input with visibility control
 function PasswordInput({
   id,
   name,
