@@ -35,7 +35,11 @@ SmartFM is a web-based fleet management system developed for ABC-Trans. It conne
 
 ## Setup and Run
 
-Requirements: Java 21, Node.js, npm and PostgreSQL access.
+The project was developed and tested on Windows. It can be run with any Java and web development IDE, but Visual Studio Code is recommended.
+
+Requirements: Java 21, Node.js, npm and PostgreSQL access. For Visual Studio Code, the Extension Pack for Java and ESLint extensions are recommended.
+
+Open the project root folder in Visual Studio Code, then use two integrated terminals:
 
 1. Start the backend:
 
