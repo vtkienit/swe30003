@@ -33,6 +33,7 @@ export default function AuthLayout({
 }: AuthLayoutProps) {
   const { t } = useLanguage();
 
+  // Render shared branding, feature cards and the supplied form
   return (
     <main className="relative min-h-screen overflow-hidden bg-bg-subtle text-text">
       <Helmet>

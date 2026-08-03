@@ -1,4 +1,4 @@
-import { authorizedRequest } from "./client";
+import { authorizedRequest } from "./apiClient";
 
 export type ShipmentOrderInput = {
   offeringId: number;

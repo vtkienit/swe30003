@@ -21,6 +21,7 @@ public class ShipmentOfferingService {
 
     // Load every available shipment offering
     public List<ShipmentOfferingResponse> getAllOfferings() {
+        // Convert each offering entity into public API data
         return shipmentOfferingRepository.findAll()
                 .stream()
                 .map(this::toResponse)

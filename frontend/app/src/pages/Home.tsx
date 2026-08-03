@@ -28,22 +28,28 @@ export default function Home() {
 
   // Load three offerings for the homepage preview
   useEffect(() => {
+    // Allow the preview request to stop when the page is closed
     const controller = new AbortController();
 
+    // Request the latest public shipment offerings
     getShipmentOfferings(controller.signal)
       .then((data) => {
+        // Keep only three offerings for the homepage preview
         setOfferings(data.slice(0, 3));
         setFailed(false);
       })
       .catch((error: unknown) => {
+        // Ignore cancellation and mark other request failures
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           setFailed(true);
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the request when the component is removed
     return () => controller.abort();
   }, []);
 

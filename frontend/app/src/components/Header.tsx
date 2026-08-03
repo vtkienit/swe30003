@@ -70,6 +70,7 @@ export default function Header() {
     navigate("/", { replace: true });
   };
 
+  // Reuse language and theme controls on desktop and mobile
   const controls = (
     <>
       <button

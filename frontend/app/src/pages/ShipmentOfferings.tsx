@@ -31,22 +31,28 @@ export default function ShipmentOfferings() {
 
   // Load all available shipment offerings
   useEffect(() => {
+    // Allow the offering request to stop when the page is closed
     const controller = new AbortController();
 
+    // Request every public shipment offering
     getShipmentOfferings(controller.signal)
       .then((data) => {
+        // Store the latest offerings and clear old failures
         setOfferings(data);
         setFailed(false);
       })
       .catch((error: unknown) => {
+        // Ignore cancellation and mark other request failures
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           setFailed(true);
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the request when the component is removed
     return () => controller.abort();
   }, []);
 

@@ -83,7 +83,10 @@ export default function StaffAssignments() {
   useEffect(() => {
     if (!token || !isStaff) return;
 
+    // Allow the workflow request to stop when tabs change
     const controller = new AbortController();
+
+    // Select the API that matches the current workflow tab
     const request =
       tab === "WAITING"
         ? getStaffShipments(token, "PENDING_ASSIGNMENT", controller.signal)
@@ -91,6 +94,7 @@ export default function StaffAssignments() {
 
     request
       .then((data) => {
+        // Store either waiting shipments or existing assignments
         if (tab === "WAITING") {
           setShipments(data as Shipment[]);
         } else {
@@ -98,6 +102,7 @@ export default function StaffAssignments() {
         }
       })
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -110,9 +115,11 @@ export default function StaffAssignments() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before loading another tab
     return () => controller.abort();
   }, [isStaff, requestKey, t, tab, token]);
 
@@ -190,6 +197,7 @@ export default function StaffAssignments() {
     setWorkingId(shipmentId);
     setError("");
     try {
+      // Ask the backend to reserve its first suitable resources
       await createAssignment(shipmentId, token);
       setNotice(t("assignmentCreated"));
       setTab("PENDING_APPROVAL");
@@ -214,6 +222,7 @@ export default function StaffAssignments() {
     setError("");
 
     try {
+      // Load drivers and vehicles together to reduce waiting time
       const [availableDrivers, availableVehicles] = await Promise.all([
         getAvailableDrivers(assignment.branchId, token),
         getAvailableVehicles(
@@ -243,12 +252,15 @@ export default function StaffAssignments() {
     setError("");
 
     try {
+      // Submit the selected replacement resources
       const updated = await updateAssignmentResources(
         assignment.id,
         Number(driverId),
         Number(vehicleId),
         token,
       );
+
+      // Replace only the assignment returned by the update request
       setAssignments((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
@@ -274,6 +286,7 @@ export default function StaffAssignments() {
     setWorkingId(assignment.id);
     setError("");
     try {
+      // Send the approval or cancellation decision to the backend
       await updateAssignmentStatus(assignment.id, status, token);
       setNotice(
         status === "APPROVED"

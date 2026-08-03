@@ -78,9 +78,13 @@ export default function CreateShipmentOrder() {
       return;
     }
 
+    // Allow the offering request to stop when the page is closed
     const controller = new AbortController();
+
+    // Load offerings before preparing the order form
     getShipmentOfferings(controller.signal)
       .then((data) => {
+        // Select the offering passed through the page URL when valid
         const requestedId = Number(searchParams.get("offeringId"));
         setOfferings(data);
         if (data.some((offering) => offering.id === requestedId)) {
@@ -91,6 +95,7 @@ export default function CreateShipmentOrder() {
         }
       })
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other loading failures
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -99,9 +104,11 @@ export default function CreateShipmentOrder() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the request when the component is removed
     return () => controller.abort();
   }, [isCustomer, searchParams, t, token]);
 
@@ -159,6 +166,7 @@ export default function CreateShipmentOrder() {
     setError("");
 
     try {
+      // Submit the normalized form values to create the order
       const order = await createShipmentOrder(
         {
           offeringId: Number(form.offeringId),

@@ -27,6 +27,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
 
+        // Use the first rejected field message for a concise response
         String message = ex
                 .getBindingResult()
                 .getFieldError()

@@ -39,8 +39,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             Long userId = jwtService.extractUserId(token);
             String role = jwtService.extractRole(token);
 
+            // Avoid replacing authentication already created upstream
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
+                // Convert the stored role into a Spring Security authority
                 List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
 
                 Authentication auth = new UsernamePasswordAuthenticationToken(
@@ -53,6 +55,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
+        // Continue to the controller or the next security filter
         filterChain.doFilter(request, response);
     }
 }

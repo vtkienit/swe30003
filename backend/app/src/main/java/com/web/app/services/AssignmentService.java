@@ -66,6 +66,7 @@ public class AssignmentService {
         Shipment shipment = getShipment(shipmentId);
         requireSameBranch(shipment, staff);
 
+        // Prevent proposals for shipments outside the waiting stage
         if (!PENDING_ASSIGNMENT.equals(shipment.getStatus())) {
             throw new BaseException(
                     "Only shipments waiting for assignment can receive a proposal",
@@ -86,6 +87,7 @@ public class AssignmentService {
         Long branchId = staff.getBranch().getId();
         double weightKg = shipment.getOrder().getWeightKg();
 
+        // Reserve the first available driver with a valid licence
         Driver driver = driverRepository
                 .findFirstByBranch_IdAndStatusAndLicenseExpiryGreaterThanEqualOrderByUserId(
                         branchId,
@@ -97,6 +99,7 @@ public class AssignmentService {
                         HttpStatus.CONFLICT
                 ));
 
+        // Reserve the first vehicle that can carry the order weight
         Vehicle vehicle = vehicleRepository
                 .findFirstByBranch_IdAndStatusAndCapacityKgGreaterThanEqualOrderById(
                         branchId,
@@ -117,6 +120,7 @@ public class AssignmentService {
         driver.setStatus(PENDING_ASSIGNMENT);
         vehicle.setStatus(PENDING_ASSIGNMENT);
 
+        // Save reserved resource states before the assignment proposal
         driverRepository.save(driver);
         vehicleRepository.save(vehicle);
 
@@ -220,10 +224,12 @@ public class AssignmentService {
         Driver newDriver = currentDriver;
         Vehicle newVehicle = currentVehicle;
 
+        // Validate a replacement only when the driver actually changes
         if (driverId != null && !driverId.equals(currentDriver.getUserId())) {
             newDriver = getAvailableDriver(driverId, staff.getBranch().getId());
         }
 
+        // Validate branch, availability and capacity for a new vehicle
         if (vehicleId != null && !vehicleId.equals(currentVehicle.getId())) {
             newVehicle = getSuitableVehicle(
                     vehicleId,
@@ -232,6 +238,7 @@ public class AssignmentService {
             );
         }
 
+        // Release the old driver before reserving the replacement
         if (newDriver != currentDriver) {
             currentDriver.setStatus(AVAILABLE);
             newDriver.setStatus(PENDING_ASSIGNMENT);
@@ -240,6 +247,7 @@ public class AssignmentService {
             driverRepository.save(newDriver);
         }
 
+        // Release the old vehicle before reserving the replacement
         if (newVehicle != currentVehicle) {
             currentVehicle.setStatus(AVAILABLE);
             newVehicle.setStatus(PENDING_ASSIGNMENT);
@@ -260,6 +268,7 @@ public class AssignmentService {
 
         String normalizedStatus = normalizeStatus(status);
 
+        // Route the decision to its matching workflow operation
         switch (normalizedStatus) {
             case APPROVED -> approveAssignment(assignment, staff);
             case CANCELLED -> cancelAssignment(assignment, staff);
@@ -279,6 +288,7 @@ public class AssignmentService {
         Driver driver = assignment.getDriver();
         Vehicle vehicle = assignment.getVehicle();
 
+        // Recheck resource suitability because availability may change
         if (!PENDING_ASSIGNMENT.equals(driver.getStatus())
                 || driver.getLicenseExpiry().isBefore(LocalDate.now())) {
             throw new BaseException(
@@ -301,6 +311,7 @@ public class AssignmentService {
         driver.setStatus(ASSIGNED);
         vehicle.setStatus(ASSIGNED);
 
+        // Persist every entity changed by assignment approval
         shipmentRepository.save(assignment.getShipment());
         driverRepository.save(driver);
         vehicleRepository.save(vehicle);
@@ -316,6 +327,7 @@ public class AssignmentService {
         assignment.getDriver().setStatus(AVAILABLE);
         assignment.getVehicle().setStatus(AVAILABLE);
 
+        // Return the shipment and resources to their available states
         shipmentRepository.save(assignment.getShipment());
         driverRepository.save(assignment.getDriver());
         vehicleRepository.save(assignment.getVehicle());

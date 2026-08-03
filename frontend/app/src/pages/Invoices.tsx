@@ -56,9 +56,13 @@ export default function Invoices() {
   useEffect(() => {
     if (!token || !isCustomer) return;
 
+    // Allow the request to stop when the page is closed
     const controller = new AbortController();
+
+    // Request all invoices owned by the signed-in customer
     getMyInvoices(token, controller.signal)
       .then((data) => {
+        // Store invoices and restore their last payment methods
         setInvoices(data);
         setMethods(
           Object.fromEntries(
@@ -70,6 +74,7 @@ export default function Invoices() {
         );
       })
       .catch((requestError: unknown) => {
+        // Ignore cancelled requests and display real API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -82,9 +87,11 @@ export default function Invoices() {
         }
       })
       .finally(() => {
+        // Stop loading only when the request was not cancelled
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before the effect runs again
     return () => controller.abort();
   }, [isCustomer, requestKey, t, token]);
 
@@ -166,11 +173,14 @@ export default function Invoices() {
     setNotice("");
 
     try {
+      // Send the selected payment method to the backend
       const updated = await payInvoice(
         invoice.id,
         paymentMethod,
         token,
       );
+
+      // Replace only the invoice returned by the payment request
       setInvoices((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
@@ -301,6 +311,7 @@ export default function Invoices() {
           {!loading && visibleInvoices.length > 0 && (
             <div className="space-y-6">
               {visibleInvoices.map((invoice) => {
+                // Prepare status-specific controls for this invoice
                 const isPaid = invoice.status === "PAID";
                 const isWorking = workingId === invoice.id;
                 const method = methods[invoice.id] || "CARD";

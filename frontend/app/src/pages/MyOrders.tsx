@@ -77,10 +77,14 @@ export default function MyOrders() {
   useEffect(() => {
     if (!token || !isCustomer) return;
 
+    // Allow the order request to stop when the page is closed
     const controller = new AbortController();
+
+    // Request customer orders and store the returned list
     getMyShipmentOrders(token, controller.signal)
       .then(setOrders)
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -93,9 +97,11 @@ export default function MyOrders() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before reloading orders
     return () => controller.abort();
   }, [isCustomer, requestKey, t, token]);
 
@@ -203,7 +209,11 @@ export default function MyOrders() {
         deliveryAddress: editForm.deliveryAddress.trim(),
         weightKg: Number(editForm.weightKg),
       };
+
+      // Send the normalized edit form to the backend
       const updated = await updateShipmentOrder(order.id, input, token);
+
+      // Replace only the order returned by the update request
       setOrders((current) =>
         current.map((item) => (item.id === updated.id ? updated : item)),
       );
@@ -231,7 +241,10 @@ export default function MyOrders() {
     setError("");
     setNotice("");
     try {
+      // Send the selected customer decision to the backend
       const updated = await updateShipmentOrderStatus(order.id, status, token);
+
+      // Keep the updated order visible with its new status
       if (status === "CANCELLED") {
         setOrders((current) =>
           current.map((item) => (item.id === updated.id ? updated : item)),

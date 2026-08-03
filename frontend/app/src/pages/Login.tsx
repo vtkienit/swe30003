@@ -84,6 +84,7 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
+      // Send normalized credentials to the login endpoint
       const loginData = await loginUser({
         email: form.email.trim(),
         password: form.password,
@@ -93,6 +94,7 @@ export default function Login() {
         role: loginData.user.role.toUpperCase(),
       };
 
+      // Save the authenticated session for later requests
       localStorage.setItem("token", loginData.token);
       localStorage.setItem("user", JSON.stringify(user));
       // Redirect each role to its main working page

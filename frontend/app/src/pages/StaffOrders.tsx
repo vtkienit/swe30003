@@ -93,10 +93,14 @@ export default function StaffOrders() {
   useEffect(() => {
     if (!token || !isStaff) return;
 
+    // Allow the branch order request to stop when filters change
     const controller = new AbortController();
+
+    // Request branch orders and store the returned list
     getStaffShipmentOrders(token, filter, controller.signal)
       .then(setOrders)
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -109,9 +113,11 @@ export default function StaffOrders() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before loading another filter
     return () => controller.abort();
   }, [filter, isStaff, requestKey, t, token]);
 
@@ -203,6 +209,8 @@ export default function StaffOrders() {
         pricing.expectedDeliveryAt.length === 16
           ? `${pricing.expectedDeliveryAt}:00`
           : pricing.expectedDeliveryAt;
+
+      // Submit distance, editable price and delivery time to the backend
       const updated = await priceShipmentOrder(
         order.id,
         Number(pricing.distanceKm),
@@ -210,6 +218,8 @@ export default function StaffOrders() {
         expectedDeliveryAt,
         token,
       );
+
+      // Remove or replace the order based on the current filter
       setOrders((current) =>
         filter === "PENDING_PRICE"
           ? current.filter((item) => item.id !== order.id)
@@ -241,12 +251,15 @@ export default function StaffOrders() {
     setError("");
     setNotice("");
     try {
+      // Send the rejection status and staff reason to the backend
       const updated = await updateShipmentOrderStatus(
         rejectingOrder.id,
         "REJECTED",
         token,
         rejectionReason.trim(),
       );
+
+      // Remove or replace the rejected order in the current view
       setOrders((current) =>
         filter === "PENDING_PRICE"
           ? current.filter((item) => item.id !== rejectingOrder.id)

@@ -61,6 +61,8 @@ export default function Popup({
       if (event.key === "Escape" && !loading) onClose();
     };
     document.addEventListener("keydown", closeOnEscape);
+
+    // Remove the keyboard listener when the popup closes
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [loading, onClose, open]);
 
@@ -68,6 +70,7 @@ export default function Popup({
 
   const Icon = icons[type];
 
+  // Render the selected icon, message and optional confirmation action
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"

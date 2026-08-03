@@ -84,6 +84,7 @@ public class UserService {
     // Load every registered user account
     public List<UserResponse> getAllUsers() {
 
+        // Convert each stored account into safe response data
         return userRepository.findAll()
                 .stream()
                 .map(this::toResponse)
@@ -116,12 +117,14 @@ public class UserService {
     // Find the branch linked to staff or driver accounts
     private Branch getBranch(User user) {
         if (user.getRole() != null && user.getRole().equalsIgnoreCase("STAFF")) {
+            // Read the branch from the matching staff profile
             return staffRepository.findById(user.getId())
                     .map(staff -> staff.getBranch())
                     .orElse(null);
         }
 
         if (user.getRole() != null && user.getRole().equalsIgnoreCase("DRIVER")) {
+            // Read the branch from the matching driver profile
             return driverRepository.findById(user.getId())
                     .map(driver -> driver.getBranch())
                     .orElse(null);

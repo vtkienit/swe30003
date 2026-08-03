@@ -59,9 +59,13 @@ export default function DriverShipments() {
   useEffect(() => {
     if (!token || !isDriver) return;
 
+    // Allow the shipment request to stop when filters change
     const controller = new AbortController();
+
+    // Request shipments assigned to the signed-in driver
     getMyShipments(token, filter, controller.signal)
       .then((data) => {
+        // Store shipments and prepare editable location values
         setShipments(data);
         setLocations(
           Object.fromEntries(
@@ -73,6 +77,7 @@ export default function DriverShipments() {
         );
       })
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -85,9 +90,11 @@ export default function DriverShipments() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before loading another filter
     return () => controller.abort();
   }, [filter, isDriver, requestKey, t, token]);
 
@@ -171,6 +178,7 @@ export default function DriverShipments() {
     setNotice("");
 
     try {
+      // Send the next status and latest location to the backend
       const updated = await updateShipmentTracking(
         shipment.id,
         nextStatus,
@@ -179,10 +187,12 @@ export default function DriverShipments() {
       );
 
       if (nextStatus === "DELIVERED") {
+        // Move delivered shipments to the completed view
         setNotice(t("driverDelivered"));
         setFilter("COMPLETED");
         setLoading(true);
       } else {
+        // Replace only the shipment returned by the tracking request
         setShipments((current) =>
           current.map((item) => (item.id === updated.id ? updated : item)),
         );

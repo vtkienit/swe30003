@@ -36,6 +36,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
+        // Keep REST requests stateless and accept configured frontend origins
         http
                 .csrf(csrf -> csrf.disable())
 
@@ -45,6 +46,7 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                // Apply public and authenticated endpoint rules
                 .authorizeHttpRequests(auth -> auth
                         // Allow all OPTIONS requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -58,6 +60,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
+                // Read JWT authentication before the standard login filter
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -68,12 +71,14 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
+        // Accept requests from local frontend development servers
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
                 "http://127.0.0.1:5173",
                 "http://localhost:3000"
         ));
 
+        // Allow every HTTP method used by the REST controllers
         config.setAllowedMethods(List.of(
                 "GET",
                 "POST",
@@ -87,6 +92,7 @@ public class SecurityConfig {
 
         config.setAllowCredentials(true);
 
+        // Apply this CORS policy to every backend endpoint
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
 

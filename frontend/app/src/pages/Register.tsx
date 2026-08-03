@@ -95,6 +95,7 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
+      // Send the validated form to create a customer account
       const registeredUser = await registerUser({
         name: form.name.trim(),
         email: form.email.trim(),

@@ -136,9 +136,12 @@ public class InvoiceService {
         }
 
         String normalizedMethod = normalizePaymentMethod(paymentMethod);
+
+        // Reuse an earlier payment record when a failed payment is retried
         Payment payment = paymentRepository.findByInvoice_Id(invoiceId)
                 .orElseGet(Payment::new);
 
+        // Store the simulated payment result for this attempt
         payment.setInvoice(invoice);
         payment.setAmount(invoice.getTotalAmount());
         payment.setPaymentMethod(normalizedMethod);
@@ -146,6 +149,7 @@ public class InvoiceService {
         payment.setPaymentDate(LocalDateTime.now());
         paymentRepository.save(payment);
 
+        // Mark the invoice paid only after a successful payment
         if (successful) {
             invoice.setStatus(PAID);
         }

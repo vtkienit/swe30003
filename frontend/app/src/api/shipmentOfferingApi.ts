@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { apiRequest } from "./apiClient";
 
 export type ShipmentOffering = {
   id: number;

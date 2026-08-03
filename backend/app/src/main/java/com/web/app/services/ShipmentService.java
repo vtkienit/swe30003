@@ -116,6 +116,7 @@ public class ShipmentService {
                     );
         }
 
+        // Add current assignment details to each shipment response
         return shipments.stream()
                 .map(shipment -> toResponse(shipment, findActiveAssignment(shipment.getId())))
                 .toList();
@@ -137,6 +138,7 @@ public class ShipmentService {
 
         String role = user.getRole() == null ? "" : user.getRole().toUpperCase();
 
+        // Use separate queries because drivers and customers own different data
         return switch (role) {
             case "DRIVER" -> getDriverShipments(filter, user);
             case "CUSTOMER", "USER" -> getCustomerShipments(filter, user.getId());
@@ -167,6 +169,7 @@ public class ShipmentService {
             default -> List.of();
         };
 
+        // Convert each driver assignment into shipment tracking data
         return assignments
                 .stream()
                 .map(assignment -> toResponse(assignment.getShipment(), assignment))
@@ -185,6 +188,7 @@ public class ShipmentService {
                         DELIVERED
                 );
 
+        // Include active assignment information when it is available
         return shipments.stream()
                 .map(shipment -> toResponse(shipment, findActiveAssignment(shipment.getId())))
                 .toList();
@@ -258,6 +262,8 @@ public class ShipmentService {
         Shipment shipment = assignment.getShipment();
         String newStatus = normalizeStatus(status);
         String currentStatus = shipment.getStatus();
+
+        // Allow location refreshes during transit without advancing status
         boolean locationOnly = IN_TRANSIT.equals(currentStatus)
                 && IN_TRANSIT.equals(newStatus);
         String expectedStatus = locationOnly ? currentStatus : nextStatus(currentStatus);
@@ -287,6 +293,7 @@ public class ShipmentService {
         shipment.setCurrentLocation(currentLocation.trim());
         shipment.setLastUpdatedAt(LocalDateTime.now());
 
+        // Complete the assignment and release resources after delivery
         if (DELIVERED.equals(newStatus)) {
             completeAssignment(assignment);
         }
@@ -300,6 +307,7 @@ public class ShipmentService {
         assignment.getDriver().setStatus(AVAILABLE);
         assignment.getVehicle().setStatus(AVAILABLE);
 
+        // Save the completed assignment and both released resources
         assignmentRepository.save(assignment);
         driverRepository.save(assignment.getDriver());
         vehicleRepository.save(assignment.getVehicle());

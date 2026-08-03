@@ -167,6 +167,7 @@ public class ShipmentOrderService {
         ShipmentOrder order = getOrder(orderId);
         requireSameBranch(order, staff);
 
+        // Accept pricing only while the order waits for staff review
         if (!PENDING_PRICE.equals(order.getStatus())) {
             throw new BaseException(
                     "Only orders waiting for pricing can be priced",
@@ -193,6 +194,7 @@ public class ShipmentOrderService {
             );
         }
 
+        // Store the editable staff price and mark it ready for customer review
         order.setDistanceKm(distanceKm);
         order.setExpectedDeliveryAt(expectedDeliveryAt);
         order.setEstimatedAmount(estimatedAmount);
@@ -214,6 +216,7 @@ public class ShipmentOrderService {
         ShipmentOrder order = getOrder(orderId);
         String normalizedStatus = normalizeStatus(status);
 
+        // Apply the role-specific rules for the requested transition
         switch (normalizedStatus) {
             case CONFIRMED -> confirmOrder(order, currentUser);
             case CANCELLED -> cancelOrder(order, currentUser);
@@ -228,6 +231,7 @@ public class ShipmentOrderService {
             );
         }
 
+        // Persist the order after its workflow handler finishes
         return toResponse(shipmentOrderRepository.save(order));
     }
 
@@ -243,6 +247,7 @@ public class ShipmentOrderService {
             );
         }
 
+        // Create both downstream records within the same transaction
         order.setStatus(CONFIRMED);
         shipmentService.createShipment(order);
         invoiceService.createInvoice(order);

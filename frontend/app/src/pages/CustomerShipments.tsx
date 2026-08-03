@@ -48,10 +48,14 @@ export default function CustomerShipments() {
   useEffect(() => {
     if (!token || !isCustomer) return;
 
+    // Allow the shipment request to stop when filters change
     const controller = new AbortController();
+
+    // Request matching shipments and store the returned list
     getMyShipments(token, filter, controller.signal)
       .then(setShipments)
       .catch((requestError: unknown) => {
+        // Ignore cancellation and display other API errors
         if (
           !(requestError instanceof DOMException &&
             requestError.name === "AbortError")
@@ -64,9 +68,11 @@ export default function CustomerShipments() {
         }
       })
       .finally(() => {
+        // Stop loading only after an active request completes
         if (!controller.signal.aborted) setLoading(false);
       });
 
+    // Cancel the old request before loading another filter
     return () => controller.abort();
   }, [filter, isCustomer, requestKey, t, token]);
 
@@ -244,6 +250,7 @@ export default function CustomerShipments() {
           {!loading && shipments.length > 0 && (
             <div className="space-y-6">
               {shipments.map((shipment) => {
+                // Find how far this shipment has moved through tracking
                 const progressIndex = steps.indexOf(shipment.status);
 
                 return (
