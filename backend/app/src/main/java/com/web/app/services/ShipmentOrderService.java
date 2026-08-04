@@ -198,7 +198,7 @@ public class ShipmentOrderService {
         order.setDistanceKm(distanceKm);
         order.setExpectedDeliveryAt(expectedDeliveryAt);
         order.setEstimatedAmount(estimatedAmount);
-        order.setProcessedByStaff(staff.getUser());
+        order.setProcessedByStaff(staff);
         order.setStatus(PRICE_READY);
 
         return toResponse(shipmentOrderRepository.save(order));
@@ -293,7 +293,7 @@ public class ShipmentOrderService {
             );
         }
 
-        order.setProcessedByStaff(staff.getUser());
+        order.setProcessedByStaff(staff);
         order.setRejectionReason(rejectionReason.trim());
         order.setStatus(REJECTED);
     }
@@ -402,7 +402,7 @@ public class ShipmentOrderService {
 
     // Convert an order entity to API data
     private ShipmentOrderResponse toResponse(ShipmentOrder order) {
-        User staff = order.getProcessedByStaff();
+        Staff staff = order.getProcessedByStaff();
 
         return new ShipmentOrderResponse(
                 order.getId(),
@@ -426,8 +426,8 @@ public class ShipmentOrderService {
                 order.getStatus(),
                 order.getRejectionReason(),
                 order.getOrderDate(),
-                staff == null ? null : staff.getId(),
-                staff == null ? null : staff.getName()
+                staff == null ? null : staff.getUserId(),
+                staff == null ? null : staff.getUser().getName()
         );
     }
 }

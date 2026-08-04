@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -143,6 +144,7 @@ class ShipmentOrderServiceTest {
         assertEquals(20.0, response.getDistanceKm());
         assertEquals(275.0, response.getEstimatedAmount());
         assertEquals(4L, response.getProcessedByStaffId());
+        assertSame(staffProfile, order.getProcessedByStaff());
     }
 
     // Return only orders from the staff branch
@@ -269,6 +271,7 @@ class ShipmentOrderServiceTest {
                 response.getRejectionReason()
         );
         assertEquals(4L, response.getProcessedByStaffId());
+        assertSame(staffProfile, order.getProcessedByStaff());
     }
 
     // Require a reason before staff can reject an order

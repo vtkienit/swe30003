@@ -32,6 +32,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -192,6 +193,7 @@ class AssignmentServiceTest {
 
         assertEquals("APPROVED", response.getStatus());
         assertEquals(2L, response.getReviewedByStaffId());
+        assertSame(staff, assignment.getReviewedByStaff());
         assertEquals("ASSIGNED", shipment.getStatus());
         assertEquals("ASSIGNED", driver.getStatus());
         assertEquals("ASSIGNED", vehicle.getStatus());
@@ -224,6 +226,7 @@ class AssignmentServiceTest {
         );
 
         assertEquals("CANCELLED", response.getStatus());
+        assertSame(staff, assignment.getReviewedByStaff());
         assertEquals("PENDING_ASSIGNMENT", shipment.getStatus());
         assertEquals("AVAILABLE", driver.getStatus());
         assertEquals("AVAILABLE", vehicle.getStatus());

@@ -62,5 +62,5 @@ public class ShipmentOrder {
 
     @ManyToOne
     @JoinColumn(name = "processed_by_staff_id")
-    private User processedByStaff;
+    private Staff processedByStaff;
 }

@@ -305,7 +305,7 @@ public class AssignmentService {
             );
         }
 
-        assignment.setReviewedByStaff(staff.getUser());
+        assignment.setReviewedByStaff(staff);
         assignment.setStatus(APPROVED);
         assignment.getShipment().setStatus(ASSIGNED);
         driver.setStatus(ASSIGNED);
@@ -321,7 +321,7 @@ public class AssignmentService {
     private void cancelAssignment(Assignment assignment, Staff staff) {
         requirePendingApproval(assignment);
 
-        assignment.setReviewedByStaff(staff.getUser());
+        assignment.setReviewedByStaff(staff);
         assignment.setStatus(CANCELLED);
         assignment.getShipment().setStatus(PENDING_ASSIGNMENT);
         assignment.getDriver().setStatus(AVAILABLE);
@@ -455,7 +455,7 @@ public class AssignmentService {
 
     // Convert an assignment entity to API data
     private AssignmentResponse toResponse(Assignment assignment) {
-        User staff = assignment.getReviewedByStaff();
+        Staff staff = assignment.getReviewedByStaff();
 
         return new AssignmentResponse(
                 assignment.getId(),
@@ -474,8 +474,8 @@ public class AssignmentService {
                 assignment.getVehicle().getType(),
                 assignment.getVehicle().getLicensePlate(),
                 assignment.getVehicle().getCapacityKg(),
-                staff == null ? null : staff.getId(),
-                staff == null ? null : staff.getName(),
+                staff == null ? null : staff.getUserId(),
+                staff == null ? null : staff.getUser().getName(),
                 assignment.getStatus()
         );
     }

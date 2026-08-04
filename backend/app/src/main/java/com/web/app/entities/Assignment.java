@@ -38,7 +38,7 @@ public class Assignment {
 
     @ManyToOne
     @JoinColumn(name = "reviewed_by_staff_id")
-    private User reviewedByStaff;
+    private Staff reviewedByStaff;
 
     @Column(nullable = false)
     private String status = "PENDING_APPROVAL";
