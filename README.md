@@ -21,14 +21,14 @@ Demo video: [Google Drive](https://drive.google.com/drive/folders/1aj7Ch1JcNH74t
 - Backend: Java 21, Spring Boot 4, Spring Security, JWT and Spring Data JPA.
 - Database: PostgreSQL.
 
-### Backend – Layered Architecture
+### Backend - Layered Architecture
 
 - Controller receives HTTP requests and returns API responses.
 - Service contains business rules and manages workflows.
 - Repository uses Spring Data JPA to access PostgreSQL.
 - Entity represents database data, while DTO transfers data through APIs.
 
-### Frontend – Component-Based Architecture
+### Frontend - Component-Based Architecture
 
 - Pages manage screen-specific state and user actions.
 - Components provide reusable user interface elements.
@@ -39,7 +39,11 @@ Demo video: [Google Drive](https://drive.google.com/drive/folders/1aj7Ch1JcNH74t
 
 The project was developed and tested on Windows. It can be run with any Java and web development IDE, but Visual Studio Code is recommended.
 
-Requirements: Java 21, Node.js, npm and PostgreSQL access. For Visual Studio Code, the Extension Pack for Java and ESLint extensions are recommended.
+Requirements: Java 21, Node.js, npm and an internet connection. For Visual Studio Code, the Extension Pack for Java and ESLint extensions are recommended.
+
+A local PostgreSQL installation is **not required**. SmartFM uses an existing PostgreSQL database hosted on Supabase, and the backend connects to it directly through JDBC using the configuration provided in `backend/app/src/main/resources/application.yaml`.
+
+The Supabase database already contains the required schema and demonstration data. Therefore, no database server installation, schema creation, migration, SQL import or seed-data setup is needed before running the application.
 
 Open the project root folder in Visual Studio Code, then use two integrated terminals:
 
